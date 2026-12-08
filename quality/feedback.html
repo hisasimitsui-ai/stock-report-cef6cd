@@ -38,7 +38,7 @@ svg text{font-family:"Space Grotesk",sans-serif;font-size:11px;fill:var(--mute)}
 <body>
 <header class="band hero"><div class="wrap">
  <div class="small"><a href="index.html">← 좋은 주식 품질점수</a> · <a href="board.html">업종 게시판</a> · <span id="asof">—</span> 종가까지</div>
- <h1>품질점수, 오늘은 맞았나</h1>
+ <h1>품질점수 흐름</h1>
  <p style="margin:0;max-width:46em" class="small" id="rule"></p>
  <div class="tabs" role="tablist" id="tabs"><button role="tab" data-k="day" aria-selected="true">일간</button><button role="tab" data-k="week" aria-selected="false">주간</button><button role="tab" data-k="month" aria-selected="false">월간</button></div>
 </div></header>
@@ -69,11 +69,7 @@ svg text{font-family:"Space Grotesk",sans-serif;font-size:11px;fill:var(--mute)}
  <button class="more" id="indmore">전체 업종 보기</button>
 </div></section>
 
-<section class="band"><div class="wrap">
- <h2>종목 피드백</h2>
- <p class="small mute" style="margin:0 0 14px">업종 대표 수익률과 비교한 결과. 점수와 다르게 움직인 종목이 다음 점검 대상입니다.</p>
- <div class="g2" id="stocks"></div>
-</div></section>
+
 
 <script>
 {
@@ -87,7 +83,7 @@ const NM={day:'일간',week:'주간',month:'월간'};
 function plabel(p){return K==='day'?p.p:`${p.p} (${p.start}~${p.end}, ${p.days}일)`}
 function render(){
  const R=D.res[K],P=R.periods,p=P[P.length-1],sp=p.top_ex-p.bot_ex;
- $('#verdict').innerHTML=`${esc(plabel(p))} — `+(sp>0?`<span class="up">점수가 맞았습니다.</span> 상위 20%가 하위 20%보다 업종 대비 ${pp(sp)} 앞섰습니다.`:`<span class="dn">점수가 빗나갔습니다.</span> 하위 20%가 상위 20%보다 업종 대비 ${pp(-sp)} 앞섰습니다.`)+(K==='day'?'':` (${p.days}일 중 ${p.spread_win}일 상위 승)`);
+ $('#verdict').innerHTML=`${esc(plabel(p))} · 업종 대비 상위 20% <span class="${cls(p.top_ex)}">${pp(p.top_ex)}</span> · 하위 20% <span class="${cls(p.bot_ex)}">${pp(p.bot_ex)}</span>`+(K==='day'?'':` <span class="small mute">(${p.days}일 중 ${p.spread_win}일 상위가 앞섬)</span>`);
  $('#score').innerHTML=[['상위 20% · 업종 대비',p.top_ex],['하위 20% · 업종 대비',p.bot_ex],['차이 (상위 − 하위)',sp]].map(([n,v],i)=>`<div><span>${n}</span><b class="num ${cls(v)}">${i==2?pp(v):pp(v)}</b></div>`).join('');
  $('#raw').textContent=`실제 수익률(동일가중): 상위 20% ${pc(p.top)} · 중간 ${pc(p.mid)} · 하위 20% ${pc(p.bot)} · 시장(절사평균) ${pc(p.mkt)}`;
  $('#histT').textContent=NM[K]+' 기록';
@@ -99,9 +95,6 @@ function render(){
  const list=showAll?I:I.slice(0,10).concat(I.length>20?[null]:[]).concat(I.length>10?I.slice(Math.max(10,I.length-10)):[]);
  $('#ind tbody').innerHTML=list.map(x=>x?`<tr><td class="l">${esc(x.big)}</td><td class="l"><b>${esc(x.mid)}</b></td><td class="num">${x.n}</td><td class="num ${cls(x.rep)}"><b>${pc(x.rep)}</b></td><td class="num ${cls(x.mean)}">${pc(x.mean)}</td><td class="l">${Math.abs(x.gap)>=.01?`<span class="badge">${pp(x.gap)}</span>`+(x.drv?` <span class="small">${esc(x.drv)} ${pc(x.drv_r)}</span>`:''):''}</td></tr>`:`<tr><td class="l mute" colspan="6">… 중간 ${I.length-20}개 업종 생략</td></tr>`).join('');
  $('#indmore').textContent=showAll?'상위·하위 10개만 보기':'전체 업종 보기';
- // stocks
- const S=R.stocks,box=(t,n,L)=>`<div><h3 style="margin:0 0 4px;font-size:17px">${t}</h3><p class="small mute" style="margin:0 0 8px">${n}</p><table><thead><tr><th class="l">종목</th><th class="l">업종</th><th>수익률</th><th>업종 대비</th></tr></thead><tbody>${L.map(x=>`<tr><td class="l"><b>${esc(x.name)}</b></td><td class="l small">${esc(x.mid)}</td><td class="num ${cls(x.r)}">${pc(x.r)}</td><td class="num ${cls(x.ex)}"><b>${pp(x.ex)}</b></td></tr>`).join('')||'<tr><td class="l mute" colspan="4">없음</td></tr>'}</tbody></table></div>`;
- $('#stocks').innerHTML=box('점수는 높은데 업종보다 약했던 종목','상위 20%인데 업종 대비 가장 부진 — 일시적인지, 점수가 놓친 게 있는지 확인',S.top_lag)+box('점수가 낮은데 업종보다 강했던 종목','하위 20%인데 업종 대비 가장 강함 — 점수에 안 잡힌 재료가 있는지 확인',S.bot_lead)+box('점수대로 간 종목','상위 20% 중 업종 대비 가장 강했던 종목',S.top_lead);
 }
 function chart(){const c=D.cum,n=c.d.length,W=560,H=220,pl=44,pr=24,pt=10,pb=26;
  const all=[...c.top,...c.mid,...c.bot,0],mx=Math.max(...all),mn=Math.min(...all),sp=(mx-mn)||1;
