@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>업종·품질 피드백</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0c);--ink:light-dark(#111,#f1f3f1);--mute:light-dark(#5d635f,#a3aba6);--line:light-dark(#e4e7e5,#2a2e2b);--mint:light-dark(#b8f5d0,#123a26);--mintink:light-dark(#0b3d24,#b8f5d0);--up:light-dark(#0f8a4c,#5ee39a);--dn:light-dark(#c8322c,#ff7b72);--card:light-dark(#f6f8f7,#151816)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;word-break:keep-all;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2{margin:0;line-height:1.15;font-weight:700}h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:10px}
+.num{font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}.small{font-size:13px}.up{color:var(--up)}.dn{color:var(--dn)}
+.hero{background:var(--mint);color:var(--mintink)}
+.hero h1{font-size:clamp(28px,4vw,44px);margin:8px 0 6px}
+.hero a{color:inherit}
+.tabs{display:flex;gap:8px;margin-top:18px}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--mintink);background:transparent;color:var(--mintink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--mintink);color:var(--mint)}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:6px}
+.score div{background:var(--card);border-radius:10px;padding:16px}
+.score span{display:block;font-size:13px;color:var(--mute)}.score b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.15}
+.verdict{font-size:clamp(18px,2vw,22px);font-weight:700;margin:0 0 14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12.5px;text-align:right;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th.l,td.l{text-align:left}.scroll{overflow-x:auto}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:#ffe9b8;color:#6b4300}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:clamp(18px,3vw,36px)}
+.more{font:inherit;font-size:14px;min-height:40px;margin-top:10px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+svg text{font-family:"Space Grotesk",sans-serif;font-size:11px;fill:var(--mute)}
+.leg{display:flex;gap:16px;font-size:13px;margin-top:6px}.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="small"><a href="index.html">← 좋은 주식 품질점수</a> · <a href="board.html">업종 게시판</a> · <span id="asof">—</span> 종가까지</div>
+ <h1>품질점수, 오늘은 맞았나</h1>
+ <p style="margin:0;max-width:46em" class="small" id="rule"></p>
+ <div class="tabs" role="tablist" id="tabs"><button role="tab" data-k="day" aria-selected="true">일간</button><button role="tab" data-k="week" aria-selected="false">주간</button><button role="tab" data-k="month" aria-selected="false">월간</button></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+ <p class="verdict" id="verdict"></p>
+ <div class="score" id="score"></div>
+ <p class="small mute" id="raw" style="margin:12px 0 0"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap g2">
+ <div>
+  <h2>지금까지 쌓인 결과</h2>
+  <p class="small mute" style="margin:0 0 8px">업종 대비 초과수익 누적 (판정 있는 전체 종목 평균 = 0)</p>
+  <div id="chart"></div>
+  <div class="leg"><span><i style="background:var(--up)"></i>상위20%</span><span><i style="background:var(--mute)"></i>중간</span><span><i style="background:var(--dn)"></i>하위20%</span></div>
+ </div>
+ <div>
+  <h2 id="histT">기간별 기록</h2>
+  <div class="scroll"><table id="hist"><thead><tr><th class="l">기간</th><th>시장</th><th>상위20%</th><th>하위20%</th><th>차이</th><th>이긴 날</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+ <h2>업종(중분류) 수익률</h2>
+ <p class="small mute" style="margin:0 0 12px" id="indnote"></p>
+ <div class="scroll"><table id="ind"><thead></thead><tbody></tbody></table></div>
+ <button class="more" id="indmore">전체 업종 보기</button>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>종목 피드백</h2>
+ <p class="small mute" style="margin:0 0 14px">업종 대표 수익률과 비교한 결과. 점수와 다르게 움직인 종목이 다음 점검 대상입니다.</p>
+ <div class="g2" id="stocks"></div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=(v,d=1)=>v==null?'—':(v>0?'+':'')+(v*100).toFixed(d)+'%';
+const pp=(v,d=1)=>v==null?'—':(v>0?'+':'')+(v*100).toFixed(d)+'%p';
+const cls=v=>v==null?'':v>0?'up':v<0?'dn':'';
+let D,K='day',showAll=false;
+const NM={day:'일간',week:'주간',month:'월간'};
+function plabel(p){return K==='day'?p.p:`${p.p} (${p.start}~${p.end}, ${p.days}일)`}
+function render(){
+ const R=D.res[K],P=R.periods,p=P[P.length-1],sp=p.top_ex-p.bot_ex;
+ $('#verdict').innerHTML=`${esc(plabel(p))} — `+(sp>0?`<span class="up">점수가 맞았습니다.</span> 상위 20%가 하위 20%보다 업종 대비 ${pp(sp)} 앞섰습니다.`:`<span class="dn">점수가 빗나갔습니다.</span> 하위 20%가 상위 20%보다 업종 대비 ${pp(-sp)} 앞섰습니다.`)+(K==='day'?'':` (${p.days}일 중 ${p.spread_win}일 상위 승)`);
+ $('#score').innerHTML=[['상위 20% · 업종 대비',p.top_ex],['하위 20% · 업종 대비',p.bot_ex],['차이 (상위 − 하위)',sp]].map(([n,v],i)=>`<div><span>${n}</span><b class="num ${cls(v)}">${i==2?pp(v):pp(v)}</b></div>`).join('');
+ $('#raw').textContent=`실제 수익률(동일가중): 상위 20% ${pc(p.top)} · 중간 ${pc(p.mid)} · 하위 20% ${pc(p.bot)} · 시장(절사평균) ${pc(p.mkt)}`;
+ $('#histT').textContent=NM[K]+' 기록';
+ $('#hist tbody').innerHTML=P.slice().reverse().slice(0,12).map(x=>{const s=x.top_ex-x.bot_ex;return `<tr><td class="l">${esc(K==='day'?x.p.slice(5):x.p)}</td><td class="num ${cls(x.mkt)}">${pc(x.mkt)}</td><td class="num ${cls(x.top_ex)}">${pp(x.top_ex)}</td><td class="num ${cls(x.bot_ex)}">${pp(x.bot_ex)}</td><td class="num ${cls(s)}"><b>${pp(s)}</b></td><td class="num">${x.spread_win}/${x.days}</td></tr>`}).join('');
+ // industries
+ const I=R.ind,dayMode=K==='day';
+ $('#indnote').textContent=`${plabel(p)} · 시총 무시 동일가중. 대표 수익률은 위아래 10%를 뺀 평균. 단순평균과 1%p 이상 차이 나면 한 종목이 평균을 끌고 간 것입니다.`+(dayMode?'':' 기간 수익률은 매일 대표값을 이어 붙인 값입니다.');
+ $('#ind thead').innerHTML=`<tr><th class="l">산업(대)</th><th class="l">산업(중)</th><th>종목</th><th>대표 수익률</th><th>단순평균</th><th class="l">왜곡</th></tr>`;
+ const list=showAll?I:I.slice(0,10).concat(I.length>20?[null]:[]).concat(I.length>10?I.slice(Math.max(10,I.length-10)):[]);
+ $('#ind tbody').innerHTML=list.map(x=>x?`<tr><td class="l">${esc(x.big)}</td><td class="l"><b>${esc(x.mid)}</b></td><td class="num">${x.n}</td><td class="num ${cls(x.rep)}"><b>${pc(x.rep)}</b></td><td class="num ${cls(x.mean)}">${pc(x.mean)}</td><td class="l">${Math.abs(x.gap)>=.01?`<span class="badge">${pp(x.gap)}</span>`+(x.drv?` <span class="small">${esc(x.drv)} ${pc(x.drv_r)}</span>`:''):''}</td></tr>`:`<tr><td class="l mute" colspan="6">… 중간 ${I.length-20}개 업종 생략</td></tr>`).join('');
+ $('#indmore').textContent=showAll?'상위·하위 10개만 보기':'전체 업종 보기';
+ // stocks
+ const S=R.stocks,box=(t,n,L)=>`<div><h3 style="margin:0 0 4px;font-size:17px">${t}</h3><p class="small mute" style="margin:0 0 8px">${n}</p><table><thead><tr><th class="l">종목</th><th class="l">업종</th><th>수익률</th><th>업종 대비</th></tr></thead><tbody>${L.map(x=>`<tr><td class="l"><b>${esc(x.name)}</b></td><td class="l small">${esc(x.mid)}</td><td class="num ${cls(x.r)}">${pc(x.r)}</td><td class="num ${cls(x.ex)}"><b>${pp(x.ex)}</b></td></tr>`).join('')||'<tr><td class="l mute" colspan="4">없음</td></tr>'}</tbody></table></div>`;
+ $('#stocks').innerHTML=box('점수는 높은데 업종보다 약했던 종목','상위 20%인데 업종 대비 가장 부진 — 일시적인지, 점수가 놓친 게 있는지 확인',S.top_lag)+box('점수가 낮은데 업종보다 강했던 종목','하위 20%인데 업종 대비 가장 강함 — 점수에 안 잡힌 재료가 있는지 확인',S.bot_lead)+box('점수대로 간 종목','상위 20% 중 업종 대비 가장 강했던 종목',S.top_lead);
+}
+function chart(){const c=D.cum,n=c.d.length,W=560,H=220,pl=44,pr=24,pt=10,pb=26;
+ const all=[...c.top,...c.mid,...c.bot,0],mx=Math.max(...all),mn=Math.min(...all),sp=(mx-mn)||1;
+ const x=i=>pl+(W-pl-pr)*(n<2?0:i/(n-1)),y=v=>pt+(H-pt-pb)*(mx-v)/sp;
+ const line=(a,col)=>`<polyline fill="none" stroke="${col}" stroke-width="2.2" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+ const ticks=[mx,(mx+mn)/2,mn].map(v=>`<text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${pp(v,1)}</text>`).join('');
+ const xt=[0,Math.floor((n-1)/2),n-1].map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${c.d[i]}</text>`).join('');
+ $('#chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="상위·중간·하위 그룹의 업종 대비 누적 초과수익"><line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" opacity=".3"/>${ticks}${xt}${line(c.mid,'var(--mute)')}${line(c.bot,'var(--dn)')}${line(c.top,'var(--up)')}</svg>`;}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;K=b.dataset.k;showAll=false;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render()});
+$('#indmore').addEventListener('click',()=>{showAll=!showAll;render()});
+fetch('feedback.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;$('#asof').textContent=d.meta.asof;$('#rule').textContent=d.meta.rule+` · ${d.meta.start}부터 ${d.meta.ndays}거래일 기록`;chart();render()}).catch(e=>{$('#verdict').textContent='데이터를 불러오지 못했습니다: '+e.message});
+}
+</script>
+</body>
+</html>
