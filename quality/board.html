@@ -43,6 +43,8 @@ tr.st td{background:var(--card);white-space:normal;text-align:left}
  <h1>업종 게시판</h1>
  <div><span class="pill" id="status">—</span> <span class="small" id="stamp"></span></div>
  <div class="kpis">
+  <div><b class="num" id="kkospi">—</b><span>코스피</span></div>
+  <div><b class="num" id="kkosdaq">—</b><span>코스닥</span></div>
   <div><b class="num" id="kmkt">—</b><span>시장(업종 동일가중 절사평균)</span></div>
   <div><b class="num" id="ktop">—</b><span>품질 상위 20% 평균</span></div>
   <div><b class="num" id="koth">—</b><span>나머지 평균</span></div>
@@ -72,6 +74,7 @@ let D=null,S='live',open=new Set();
 function render(){if(!D)return;const M=D.meta;
  $('#status').textContent=M.status;$('#status').className='pill'+(M.status==='장중'?' live':'');
  $('#stamp').textContent=`${M.stamp} 기준 · 품질 판정 ${M.qasof} 종가 · ${M.n}종목`;
+ [['#kkospi','kospi'],['#kkosdaq','kosdaq']].forEach(([i,k])=>{$(i).textContent=pc(D.mkt[k],2);$(i).className='num '+cls(D.mkt[k])});
  $('#kmkt').textContent=pc(D.mkt.live,2);$('#kmkt').className='num '+cls(D.mkt.live);
  $('#ktop').textContent=pc(D.mkt.top,2);$('#ktop').className='num '+cls(D.mkt.top);
  $('#koth').textContent=pc(D.mkt.others,2);$('#koth').className='num '+cls(D.mkt.others);
