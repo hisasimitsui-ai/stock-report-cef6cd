@@ -20,6 +20,7 @@ h1,h2{margin:0;line-height:1.15;font-weight:700}h2{font-size:clamp(20px,2.4vw,26
 .tabs{display:flex;gap:8px;margin-top:18px}
 .tabs button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--mintink);background:transparent;color:var(--mintink);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--mintink);color:var(--mint)}
+#ctabs button[aria-selected=true]{background:var(--ink)!important;color:var(--bg)!important}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:6px}
 .score div{background:var(--card);border-radius:10px;padding:16px}
 .score span{display:block;font-size:13px;color:var(--mute)}.score b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.15}
@@ -32,7 +33,7 @@ th.l,td.l{text-align:left}.scroll{overflow-x:auto}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:clamp(18px,3vw,36px)}
 .more{font:inherit;font-size:14px;min-height:40px;margin-top:10px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 svg text{font-family:"Space Grotesk",sans-serif;font-size:11px;fill:var(--mute)}
-.leg{display:flex;gap:16px;font-size:13px;margin-top:6px}.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;margin-top:6px}.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
 </style>
 </head>
 <body>
@@ -52,13 +53,14 @@ svg text{font-family:"Space Grotesk",sans-serif;font-size:11px;fill:var(--mute)}
 <section class="band" style="padding-top:0"><div class="wrap g2">
  <div>
   <h2>지금까지 쌓인 결과</h2>
-  <p class="small mute" style="margin:0 0 8px">업종 대비 초과수익 누적 (판정 있는 전체 종목 평균 = 0)</p>
+  <div class="tabs" id="ctabs" style="margin:6px 0 8px"><button data-c="raw" aria-selected="true" style="border-color:var(--ink);color:var(--ink)">실제 수익률 + 지수</button><button data-c="ex" aria-selected="false" style="border-color:var(--ink);color:var(--ink)">업종 대비</button></div>
+  <p class="small mute" style="margin:0 0 8px" id="cnote"></p>
   <div id="chart"></div>
-  <div class="leg"><span><i style="background:var(--up)"></i>상위20%</span><span><i style="background:var(--mute)"></i>중간</span><span><i style="background:var(--dn)"></i>하위20%</span></div>
+  <div class="leg" id="leg"></div>
  </div>
  <div>
   <h2 id="histT">기간별 기록</h2>
-  <div class="scroll"><table id="hist"><thead><tr><th class="l">기간</th><th>시장</th><th>상위20%</th><th>하위20%</th><th>차이</th><th>이긴 날</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="hist"><thead><tr><th class="l">기간</th><th>코스피</th><th>코스닥</th><th>상위20%</th><th>하위20%</th><th>차이</th><th>이긴 날</th></tr></thead><tbody></tbody></table></div>
  </div>
 </div></section>
 
@@ -85,9 +87,9 @@ function render(){
  const R=D.res[K],P=R.periods,p=P[P.length-1],sp=p.top_ex-p.bot_ex;
  $('#verdict').innerHTML=`${esc(plabel(p))} · 업종 대비 상위 20% <span class="${cls(p.top_ex)}">${pp(p.top_ex)}</span> · 하위 20% <span class="${cls(p.bot_ex)}">${pp(p.bot_ex)}</span>`+(K==='day'?'':` <span class="small mute">(${p.days}일 중 ${p.spread_win}일 상위가 앞섬)</span>`);
  $('#score').innerHTML=[['상위 20% · 업종 대비',p.top_ex],['하위 20% · 업종 대비',p.bot_ex],['차이 (상위 − 하위)',sp]].map(([n,v],i)=>`<div><span>${n}</span><b class="num ${cls(v)}">${i==2?pp(v):pp(v)}</b></div>`).join('');
- $('#raw').textContent=`실제 수익률(동일가중): 상위 20% ${pc(p.top)} · 중간 ${pc(p.mid)} · 하위 20% ${pc(p.bot)} · 시장(절사평균) ${pc(p.mkt)}`;
+ $('#raw').textContent=`실제 수익률(동일가중): 상위 20% ${pc(p.top)} · 중간 ${pc(p.mid)} · 하위 20% ${pc(p.bot)} · 코스피 ${pc(p.kospi)} · 코스닥 ${pc(p.kosdaq)}`;
  $('#histT').textContent=NM[K]+' 기록';
- $('#hist tbody').innerHTML=P.slice().reverse().slice(0,12).map(x=>{const s=x.top_ex-x.bot_ex;return `<tr><td class="l">${esc(K==='day'?x.p.slice(5):x.p)}</td><td class="num ${cls(x.mkt)}">${pc(x.mkt)}</td><td class="num ${cls(x.top_ex)}">${pp(x.top_ex)}</td><td class="num ${cls(x.bot_ex)}">${pp(x.bot_ex)}</td><td class="num ${cls(s)}"><b>${pp(s)}</b></td><td class="num">${x.spread_win}/${x.days}</td></tr>`}).join('');
+ $('#hist tbody').innerHTML=P.slice().reverse().slice(0,12).map(x=>{const s=x.top_ex-x.bot_ex;return `<tr><td class="l">${esc(K==='day'?x.p.slice(5):x.p)}</td><td class="num ${cls(x.kospi)}">${pc(x.kospi)}</td><td class="num ${cls(x.kosdaq)}">${pc(x.kosdaq)}</td><td class="num ${cls(x.top_ex)}">${pp(x.top_ex)}</td><td class="num ${cls(x.bot_ex)}">${pp(x.bot_ex)}</td><td class="num ${cls(s)}"><b>${pp(s)}</b></td><td class="num">${x.spread_win}/${x.days}</td></tr>`}).join('');
  // industries
  const I=R.ind,dayMode=K==='day';
  $('#indnote').textContent=`${plabel(p)} · 시총 무시 동일가중. 대표 수익률은 위아래 10%를 뺀 평균. 단순평균과 1%p 이상 차이 나면 한 종목이 평균을 끌고 간 것입니다.`+(dayMode?'':' 기간 수익률은 매일 대표값을 이어 붙인 값입니다.');
@@ -96,13 +98,19 @@ function render(){
  $('#ind tbody').innerHTML=list.map(x=>x?`<tr><td class="l">${esc(x.big)}</td><td class="l"><b>${esc(x.mid)}</b></td><td class="num">${x.n}</td><td class="num ${cls(x.rep)}"><b>${pc(x.rep)}</b></td><td class="num ${cls(x.mean)}">${pc(x.mean)}</td><td class="l">${Math.abs(x.gap)>=.01?`<span class="badge">${pp(x.gap)}</span>`+(x.drv?` <span class="small">${esc(x.drv)} ${pc(x.drv_r)}</span>`:''):''}</td></tr>`:`<tr><td class="l mute" colspan="6">… 중간 ${I.length-20}개 업종 생략</td></tr>`).join('');
  $('#indmore').textContent=showAll?'상위·하위 10개만 보기':'전체 업종 보기';
 }
-function chart(){const c=D.cum,n=c.d.length,W=560,H=220,pl=44,pr=24,pt=10,pb=26;
- const all=[...c.top,...c.mid,...c.bot,0],mx=Math.max(...all),mn=Math.min(...all),sp=(mx-mn)||1;
+let CM='raw';
+function chart(){const c=D.cum,R=D.raw||{},n=c.d.length,W=560,H=240,pl=48,pr=24,pt=10,pb=26;
+ const S=CM==='raw'?[['상위20%',R.top,'var(--up)',''],['중간',R.mid,'var(--mute)',''],['하위20%',R.bot,'var(--dn)',''],['코스피',R.kospi,'#d08a00','6 4'],['코스닥',R.kosdaq,'#7b5cc4','6 4']]:[['상위20%',c.top,'var(--up)',''],['중간',c.mid,'var(--mute)',''],['하위20%',c.bot,'var(--dn)','']];
+ const SS=S.filter(x=>x[1]&&x[1].length);const all=[...SS.flatMap(x=>x[1].filter(v=>v!=null)),0],mx=Math.max(...all),mn=Math.min(...all),sp=(mx-mn)||1;
  const x=i=>pl+(W-pl-pr)*(n<2?0:i/(n-1)),y=v=>pt+(H-pt-pb)*(mx-v)/sp;
- const line=(a,col)=>`<polyline fill="none" stroke="${col}" stroke-width="2.2" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
- const ticks=[mx,(mx+mn)/2,mn].map(v=>`<text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${pp(v,1)}</text>`).join('');
+ const f=CM==='raw'?pc:pp;
+ const line=(a,col,da)=>`<polyline fill="none" stroke="${col}" stroke-width="2.2" ${da?`stroke-dasharray="${da}"`:''} points="${a.map((v,i)=>v==null?'':x(i)+','+y(v)).join(' ')}"/>`;
+ const ticks=[mx,0,mn].filter((v,i)=>i===1||Math.abs(v)>sp*.08).map(v=>`<text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v===0?'0':f(v,1)}</text>`).join('');
  const xt=[0,Math.floor((n-1)/2),n-1].map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${c.d[i]}</text>`).join('');
- $('#chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="상위·중간·하위 그룹의 업종 대비 누적 초과수익"><line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" opacity=".3"/>${ticks}${xt}${line(c.mid,'var(--mute)')}${line(c.bot,'var(--dn)')}${line(c.top,'var(--up)')}</svg>`;}
+ $('#chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="그룹별 누적 수익률과 지수"><line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" opacity=".3"/>${ticks}${xt}${SS.slice().reverse().map(s=>line(s[1],s[2],s[3])).join('')}</svg>`;
+ $('#leg').innerHTML=SS.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} <b class="num">${f(s[1][s[1].length-1],1)}</b></span>`).join('');
+ $('#cnote').textContent=CM==='raw'?`${D.meta.start}부터 누적 실제 수익률. 그룹은 동일가중(매일 같은 비중), 점선은 지수.`:'업종 대비 초과수익 누적 (판정 있는 전체 종목 평균 = 0)';}
+$('#ctabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CM=b.dataset.c;document.querySelectorAll('#ctabs button').forEach(z=>z.setAttribute('aria-selected',z===b));chart()});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;K=b.dataset.k;showAll=false;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render()});
 $('#indmore').addEventListener('click',()=>{showAll=!showAll;render()});
 fetch('feedback.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;$('#asof').textContent=d.meta.asof;$('#rule').textContent=d.meta.rule+` · ${d.meta.start}부터 ${d.meta.ndays}거래일 기록`;chart();render()}).catch(e=>{$('#verdict').textContent='데이터를 불러오지 못했습니다: '+e.message});
