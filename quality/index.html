@@ -100,7 +100,7 @@ pre,.scroll{overflow-x:auto}
 .tabs button,.fl select,.pg button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .fl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
-.fl label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.fl input[type=checkbox]{width:20px;height:20px;accent-color:#0f8a4c}
+.fl label[hidden]{display:none}.fl label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.fl input[type=checkbox]{width:20px;height:20px;accent-color:#0f8a4c}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{font-size:12.5px;font-weight:700;text-align:right;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap;cursor:pointer;user-select:none}
 th.l,td.l{text-align:left}td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -113,6 +113,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
   <div class="tabs" role="tablist" id="tabs">
    <button role="tab" data-t="top" aria-selected="true">종합 상위 20%</button>
    <button role="tab" data-t="gq" aria-selected="false">좋은 회사 · 주가 덜 따라감</button>
+   <button role="tab" data-t="fv" aria-selected="false">미래 이익 대비 쌈</button>
    <button role="tab" data-t="all" aria-selected="false">전체</button>
   </div>
   <p class="mute small" id="tabnote" style="margin:0 0 10px"></p>
@@ -120,6 +121,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
    <select id="fbig" aria-label="산업(대) 선택"><option value="">산업 전체</option></select>
    <label><input type="checkbox" id="fhold">지주사 제외</label>
    <label><input type="checkbox" id="fliq">거래대금 10억 이상만</label>
+   <label id="ftrapL" hidden><input type="checkbox" id="ftrap" checked>함정 후보 빼기 <span class="mute small">(추정치 하향·적자·지주사·이력 부족)</span></label>
    <span class="mute small" id="cnt"></span>
   </div>
   <div class="scroll"><table class="stack" id="tbl"><thead></thead><tbody></tbody></table></div>
@@ -262,22 +264,25 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const L=find(e.target
 document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){e.preventDefault();show(b.dataset.c);$('#search').scrollIntoView({behavior:'smooth'})}else if(!e.target.closest('.sbox'))$('#sug').style.display='none'});
 // list
 const COLS=[['name','종목명','l'],['mid','산업(중)','l'],['basis','기준','l'],['total','종합'],['past','과거'],['fwd','미래'],['quality','품질'],['z_성장','성장'],['z_지속성','지속'],['z_수익성','수익'],['z_가치','가치'],['opm','OPM'],['roe','ROE'],['pbr','PBR'],['per27','27E PER'],['per_gap','PER 여유'],['mom3','3개월'],['reflect','반영도','l']];
-const NOTES={top:'각 그룹(컨센서스 반영 / 실적만) 안에서 종합점수 상위 20%. "(저)"는 거래대금 하루 10억 미만 저유동성 종목입니다.',gq:'품질점수 상위 20%이면서 반영도 분석에서 "덜 따라감"으로 나온 종목 — 두 분석의 교집합.',all:'모든 종목. 행을 누르면 위 검색 카드에 자세히 나옵니다.'};
+const COLS_FV=[['name','종목명','l'],['mid','산업(중)','l'],['per27','27E PER'],['per_fair','적정 PER'],['per_gap','PER 여유'],['eps_g','EPS 성장 26→27'],['pbr','PBR'],['pbr_fair_f','적정 PBR'],['eps_path','27E EPS 경로 (6개월 전→3개월 전→최근)','l'],['eps_dir','추정치','l'],['mom3','3개월'],['cyc','주의','l'],['reflect','반영도','l']];
+const NOTES={fv:'27E 이익 대비 지금 주가가 싼 종목(미래 축 상위 20%, 컨센서스 있는 거래대금 10억↑). 2026년 검증에서 3개월 뒤 8번 모두 평균을 이겼습니다. 추정치가 깎이는 중이면 싼 게 아니라 이익이 줄어드는 것일 수 있어 기본으로 뺍니다. "사이클"은 반도체·정유·해운·화학·철강처럼 지금 이익이 정점일 수 있는 업종입니다.',top:'각 그룹(컨센서스 반영 / 실적만) 안에서 종합점수 상위 20%. "(저)"는 거래대금 하루 10억 미만 저유동성 종목입니다.',gq:'품질점수 상위 20%이면서 반영도 분석에서 "덜 따라감"으로 나온 종목 — 두 분석의 교집합.',all:'모든 종목. 행을 누르면 위 검색 카드에 자세히 나옵니다.'};
 function listRows(){let L=R.filter(r=>r.total!=null);
+ if(tab==='fv'){L=L.filter(r=>r.fv_pct!=null&&r.fv_pct>=.8&&liq(r));if($('#ftrap').checked)L=L.filter(r=>r.eps_dir!=='하향'&&r.eps_dir!=='이력부족'&&r.big!=='지주사'&&!/적자/.test(r.warn||''))}
  if(tab==='top')L=L.filter(r=>(liq(r)||r.basis==='컨센서스 반영(저)')&&r.t_pct>=.8);if(tab==='gq')L=L.filter(r=>r.q_pct>=.8&&r.reflect==='덜 따라감');
  if($('#fliq').checked)L=L.filter(liq);if($('#fhold').checked)L=L.filter(r=>r.big!=='지주사');
  const b=$('#fbig').value;if(b)L=L.filter(r=>r.big===b);
  return L.sort((a,c)=>{const x=a[sortK],y=c[sortK];if(x==null)return 1;if(y==null)return -1;return(typeof x==='string'?x.localeCompare(y):x-y)*sortD})}
-function fmt(k,v){if(['total','past','fwd','quality','z_성장','z_지속성','z_수익성','z_가치','pbr'].includes(k))return nf(v);if(k==='per27')return nf(v,1);if(['pbr_disc','mom3','per_gap'].includes(k))return pc(v,0);if(k==='opm'||k==='roe')return pp(v);return esc(v??'')}
-function renderList(){const L=listRows(),n=Math.max(1,Math.ceil(L.length/50));page=Math.min(page,n-1);
+const ek=v=>v==null?'—':Math.abs(v)>=1e4?(v/1e4).toFixed(1)+'만':Math.round(v).toLocaleString();
+function fmt(k,v,r){if(k==='eps_path')return Array.isArray(v)?v.map(ek).join(' → '):'—';if(k==='eps_dir')return v?`<span class="badge ${v==='상향'?'b-top':v==='하향'?'b-bot':'b-mid'}">${esc(v)}</span>`:'';if(k==='cyc')return [v?'사이클':'',r&&r.big==='지주사'?'지주사':'',r&&/적자/.test(r.warn||'')?'적자':''].filter(Boolean).join(' · ');if(k==='per_fair')return nf(v,1);if(k==='pbr_fair_f')return nf(v);if(k==='eps_g')return pc(v,0);if(['total','past','fwd','quality','z_성장','z_지속성','z_수익성','z_가치','pbr'].includes(k))return nf(v);if(k==='per27')return nf(v,1);if(['pbr_disc','mom3','per_gap'].includes(k))return pc(v,0);if(k==='opm'||k==='roe')return pp(v);return esc(v??'')}
+function renderList(){const CC=tab==='fv'?COLS_FV:COLS;$('#ftrapL').hidden=tab!=='fv';const L=listRows(),n=Math.max(1,Math.ceil(L.length/50));page=Math.min(page,n-1);
  $('#tabnote').textContent=NOTES[tab];$('#cnt').textContent=L.length+'개';
- $('#tbl thead').innerHTML='<tr>'+COLS.map(([k,h,c])=>`<th class="${c||''}" data-k="${k}">${h}${sortK===k?(sortD<0?' ↓':' ↑'):''}</th>`).join('')+'</tr>';
- $('#tbl tbody').innerHTML=L.slice(page*50,page*50+50).map(r=>'<tr data-c="'+esc(r.code)+'">'+COLS.map(([k,h,c])=>`<td class="${c?c:'num '+(['pbr_disc','per_gap','mom3','z_성장','z_지속성','z_수익성','z_가치','total','past','fwd','quality'].includes(k)?cls(r[k]):'')}">${k==='name'?'<b>'+esc(r.name)+'</b>':fmt(k,r[k])}</td>`).join('')+'</tr>').join('')||'<tr><td class="l" colspan="17">조건에 맞는 종목이 없습니다.</td></tr>';
+ $('#tbl thead').innerHTML='<tr>'+CC.map(([k,h,c])=>`<th class="${c||''}" data-k="${k}">${h}${sortK===k?(sortD<0?' ↓':' ↑'):''}</th>`).join('')+'</tr>';
+ $('#tbl tbody').innerHTML=L.slice(page*50,page*50+50).map(r=>'<tr data-c="'+esc(r.code)+'">'+CC.map(([k,h,c])=>`<td class="${c?c:'num '+(['pbr_disc','per_gap','mom3','eps_g','z_성장','z_지속성','z_수익성','z_가치','total','past','fwd','quality'].includes(k)?cls(r[k]):'')}">${k==='name'?'<b>'+esc(r.name)+'</b>':fmt(k,r[k],r)}</td>`).join('')+'</tr>').join('')||`<tr><td class="l" colspan="17">${tab==='fv'&&!M.cols.includes('fv_pct')?'이 목록은 오늘 저녁 자동 갱신(18:40) 뒤부터 나옵니다.':'조건에 맞는 종목이 없습니다.'}</td></tr>`;
  $('#pinfo').textContent=(page+1)+' / '+n;$('#prev').disabled=page===0;$('#next').disabled=page>=n-1}
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;page=0;
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;page=0;if(tab==='fv'){sortK='per_gap';sortD=-1}else if(sortK==='per_gap'){sortK='total';sortD=-1}
  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('#fliq').checked=tab==='all';renderList()});
 $('#tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;sortD=sortK===k?-sortD:(['name','mid','reflect','basis'].includes(k)?1:-1);sortK=k;renderList()}});
-['#fbig','#fhold','#fliq'].forEach(s=>$(s).addEventListener('change',()=>{page=0;renderList()}));
+['#fbig','#fhold','#fliq','#ftrap'].forEach(s=>$(s).addEventListener('change',()=>{page=0;renderList()}));
 $('#prev').addEventListener('click',()=>{page--;renderList()});$('#next').addEventListener('click',()=>{page++;renderList()});
 function industry(){const g={};R.filter(r=>liq(r)&&r.total!=null).forEach(r=>{const k=r.big+'|'+r.mid;(g[k]=g[k]||[]).push(r)});
  const rows=Object.entries(g).map(([k,L])=>{const t=L.filter(r=>r.t_pct>=.8).sort((a,b)=>b.total-a.total);return{b:k.split('|')[0],m:k.split('|')[1],n:L.length,t,avg:L.reduce((s,r)=>s+r.total,0)/L.length}}).sort((a,b)=>b.t.length-a.t.length||b.avg-a.avg);
