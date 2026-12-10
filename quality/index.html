@@ -284,7 +284,10 @@ function industry(){const g={};R.filter(r=>liq(r)&&r.total!=null).forEach(r=>{co
  $('#itbl tbody').innerHTML=rows.map(x=>`<tr><td class="l">${esc(x.b)}</td><td class="l">${esc(x.m)}</td><td class="num">${x.n}</td><td class="num"><b>${x.t.length}</b></td><td class="num ${cls(x.avg)}">${nf(x.avg)}</td><td class="l" style="white-space:normal">${x.t.map(r=>`<a href="#search" data-c="${esc(r.code)}" style="color:inherit">${esc(r.name)}</a>`).join(', ')}</td></tr>`).join('')}
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{M=d.meta;R=d.rows.map(a=>Object.fromEntries(M.cols.map((c,i)=>[c,a[i]])));
  [...new Set(R.map(r=>r.big).filter(Boolean))].sort().forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;$('#fbig').appendChild(o)});
- hero();method();renderList();industry();show('005930')}).catch(e=>{$('#loading').textContent='데이터를 불러오지 못했습니다: '+e.message});
+ hero();method();renderList();industry();
+ const hc=()=>{const m=location.hash.match(/c=([0-9A-Za-z]{6})/);return m?m[1]:null};
+ const h=hc();show(h&&R.some(x=>x.code===h)?h:'005930');if(h)setTimeout(()=>$('#search').scrollIntoView(),50);
+ window.addEventListener('hashchange',()=>{const c=hc();if(c){show(c);$('#search').scrollIntoView({behavior:'smooth'})}})}).catch(e=>{$('#loading').textContent='데이터를 불러오지 못했습니다: '+e.message});
 }
 </script>
 </body>
