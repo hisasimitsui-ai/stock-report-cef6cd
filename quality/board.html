@@ -35,6 +35,7 @@ tr.st td{background:var(--card);white-space:normal;text-align:left}
 .chip{display:inline-block;margin:3px 6px 3px 0;padding:3px 9px;border-radius:6px;border:1px solid var(--line);font-size:13px;background:var(--bg)}
 .chip[data-code]{cursor:pointer;user-select:none}.chip[data-code]:hover{outline:2px solid var(--ink)}
 .chip.t{border-color:var(--up);font-weight:700}.chip.w{border-color:#e0a100;background:#fff4d6;color:#5a3d00}
+.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px}.lead>div{background:var(--card);border-radius:10px;padding:14px 16px}.lead h3{margin:0 0 8px;font-size:16px}.lead ol{margin:0;padding-left:20px}.lead li{margin:6px 0;cursor:pointer}.lead li b{font-size:15px}.lead .w{display:block;font-size:12.5px;color:var(--mute)}.lb{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--mintink);color:var(--mint)}
 .alert{background:#fff4d6;color:#5a3d00;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px}.alert b{margin-right:6px}
 </style>
 </head>
@@ -53,10 +54,11 @@ tr.st td{background:var(--card);white-space:normal;text-align:left}
  <p class="small" style="margin:12px 0 0" id="rule"></p>
 </div></header>
 <section class="band"><div class="wrap">
+ <div id="lead"></div>
  <div class="alert" id="alert" hidden></div>
  <div class="ctl">
   <span class="small mute">정렬</span>
-  <button data-s="live" aria-pressed="true">지금</button><button data-s="w" aria-pressed="false">이번 주</button><button data-s="mo" aria-pressed="false">이번 달</button><button data-s="ntop" aria-pressed="false">상위 20% 수</button>
+  <button data-s="live" aria-pressed="true">지금</button><button data-s="w" aria-pressed="false">이번 주</button><button data-s="mo" aria-pressed="false">이번 달</button><button data-s="ntop" aria-pressed="false">상위 20% 수</button><button data-s="lead" aria-pressed="false">주도 점수</button>
   <select id="fbig" aria-label="산업(대)"><option value="">산업 전체</option></select>
   <input id="q" type="search" placeholder="업종·종목 검색" aria-label="업종·종목 검색">
   <span class="small mute" id="cnt"></span>
@@ -82,17 +84,20 @@ function render(){if(!D)return;const M=D.meta;
  $('#rule').textContent=M.rule;
  const A=D.alerts||[];$('#alert').hidden=!A.length;
  $('#alert').innerHTML=A.length?`<b>⚠ 확인해 볼 종목 ${A.length}개</b><span>품질 상위 20%인데 오늘 −5% 넘게 빠졌거나 업종보다 5%p 넘게 약한 종목</span><div style="margin-top:6px">${A.map(a=>`<span class="chip w" data-code="${esc(a.code)}" title="더블클릭: 품질점수에서 보기">${esc(a.name)} <span class="num">${pc(a.r)}</span> <span class="small">${esc(a.mid)} ${pc(a.ind)}</span></span>`).join('')}</div>`:'';
+ const LD=D.lead||{};
+ $('#lead').innerHTML=(LD.top&&LD.top.length)?`<div class="lead"><div><h3>주도업종 <span class="small mute" style="font-weight:400">${esc(LD.asof)} 종가까지</span></h3><ol>${LD.top.map(t=>`<li data-mid="${esc(t.mid)}"><b>${esc(t.mid)}</b> <span class="small mute">${esc(t.big)}</span><span class="w">${esc(t.why)}</span></li>`).join('')}</ol></div><div><h3>새로 뜨는 업종 <span class="small mute" style="font-weight:400">5거래일 전보다 순위 급상승</span></h3>${LD.rise&&LD.rise.length?`<ol>${LD.rise.map(t=>`<li data-mid="${esc(t.mid)}"><b>${esc(t.mid)}</b> <span class="small mute">${t.rank5}위 → ${t.rank}위</span><span class="w">${esc(t.why)}</span></li>`).join('')}</ol>`:'<p class="small mute" style="margin:0">이번에는 크게 올라온 업종이 없습니다.</p>'}<p class="small mute" style="margin:10px 0 0">${esc(LD.rule||'')}</p></div></div>`:'';
  const now=M.status==='장중'?'지금':'오늘';
- $('#th').innerHTML=`<tr><th class="l">산업(대)</th><th class="l">산업(중)</th><th>종목</th><th class="l">상위20%</th><th>${now}</th><th title="업종 대표 수익률보다 높으면 초록, 낮으면 빨강">상위20% 평균<br><span style="font-weight:400">(업종보다 높으면 초록)</span></th>${M.days.map(d=>`<th>${d}</th>`).join('')}<th>이번 주</th><th>이번 달</th><th class="l">왜곡</th></tr>`;
+ $('#th').innerHTML=`<tr><th class="l">산업(대)</th><th class="l">산업(중)</th><th>종목</th><th class="l">상위20%</th><th title="주도 점수 (업종 순위)">주도</th><th>${now}</th><th title="업종 대표 수익률보다 높으면 초록, 낮으면 빨강">상위20% 평균<br><span style="font-weight:400">(업종보다 높으면 초록)</span></th>${M.days.map(d=>`<th>${d}</th>`).join('')}<th>이번 주</th><th>이번 달</th><th class="l">왜곡</th></tr>`;
  const b=$('#fbig').value,q=$('#q').value.trim().toLowerCase();
  let L=D.rows.filter(r=>(!b||r.big===b)&&(!q||r.mid.toLowerCase().includes(q)||r.big.toLowerCase().includes(q)||r.st.some(s=>s.name.toLowerCase().includes(q))));
  L=L.slice().sort((x,y)=>(y[S]??-9)-(x[S]??-9));
  $('#cnt').textContent=L.length+'개 업종';
- const mx=Math.max(...D.rows.map(r=>r.ntop),1),nc=9+M.days.length;
+ const mx=Math.max(...D.rows.map(r=>r.ntop),1),nc=10+M.days.length;
  $('#tb').innerHTML=L.map(r=>{const k=r.mid,o=open.has(k)||(q&&r.st.some(s=>s.name.toLowerCase().includes(q)));
-  const nw=r.st.filter(s=>s.warn).length;const row=`<tr class="r" data-k="${esc(k)}"><td class="l small">${esc(r.big)}</td><td class="l"><b>${esc(r.mid)}</b>${nw?` <span class="badge">⚠${nw}</span>`:''}</td><td class="num">${r.n}</td><td class="l num">${r.ntop}<span class="tbar" style="width:${r.ntop/mx*60}px"></span></td><td class="num now ${cls(r.live)}">${pc(r.live)}</td><td class="num ${cls(r.top_live==null?null:r.top_live-r.live)}">${r.top_live==null?'—':pc(r.top_live)}</td>${r.hist.map(v=>`<td class="num hm" style="${heat(v)}">${pc(v)}</td>`).join('')}<td class="num ${cls(r.w)}">${pc(r.w)}</td><td class="num ${cls(r.mo)}">${pc(r.mo)}</td><td class="l">${r.drv?`<span class="badge">${esc(r.drv)} ${pc(r.drv_r,0)}</span>`:''}</td></tr>`;
+  const nw=r.st.filter(s=>s.warn).length;const row=`<tr class="r" data-k="${esc(k)}"><td class="l small">${esc(r.big)}</td><td class="l"><b>${esc(r.mid)}</b>${nw?` <span class="badge">⚠${nw}</span>`:''}</td><td class="num">${r.n}</td><td class="l num">${r.ntop}<span class="tbar" style="width:${r.ntop/mx*60}px"></span></td><td class="num" title="${esc(r.lwhy||'')}">${r.lrank?`${r.lrank<=5?'<span class="lb">주도</span> ':''}${r.lrank}위`:'—'}</td><td class="num now ${cls(r.live)}">${pc(r.live)}</td><td class="num ${cls(r.top_live==null?null:r.top_live-r.live)}">${r.top_live==null?'—':pc(r.top_live)}</td>${r.hist.map(v=>`<td class="num hm" style="${heat(v)}">${pc(v)}</td>`).join('')}<td class="num ${cls(r.w)}">${pc(r.w)}</td><td class="num ${cls(r.mo)}">${pc(r.mo)}</td><td class="l">${r.drv?`<span class="badge">${esc(r.drv)} ${pc(r.drv_r,0)}</span>`:''}</td></tr>`;
   const st=o?`<tr class="st"><td colspan="${nc}">${r.st.map(s=>`<span class="chip${s.warn?' w':s.top?' t':''}" data-code="${esc(s.code)}" title="더블클릭: 품질점수에서 보기">${s.warn?'⚠ ':''}${esc(s.name)} <span class="num ${cls(s.r)}">${pc(s.r)}</span></span>`).join('')}</td></tr>`:'';
   return row+st}).join('');}
+document.addEventListener('click',e=>{const li=e.target.closest('.lead li[data-mid]');if(li){$('#q').value=li.dataset.mid;open.add(li.dataset.mid);render();$('#tb').scrollIntoView({behavior:'smooth'})}});
 $('#tb').addEventListener('click',e=>{const tr=e.target.closest('tr.r');if(!tr)return;const k=tr.dataset.k;open.has(k)?open.delete(k):open.add(k);render()});
 document.querySelectorAll('.ctl button').forEach(btn=>btn.addEventListener('click',()=>{S=btn.dataset.s;document.querySelectorAll('.ctl button').forEach(x=>x.setAttribute('aria-pressed',x===btn));render()}));
 document.addEventListener('dblclick',e=>{const c=e.target.closest('[data-code]');if(c&&c.dataset.code){location.href='index.html#c='+encodeURIComponent(c.dataset.code)}});
