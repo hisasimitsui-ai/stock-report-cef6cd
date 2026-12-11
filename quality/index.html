@@ -224,27 +224,30 @@ function show(code){const r=R.find(x=>x.code===code);if(!r)return;$('#sug').styl
  const pil=[['성장','z_성장'],['지속성','z_지속성'],['수익성','z_수익성'],['가치','z_가치'],['미래','fwd']].filter(([n,k])=>k!=='fwd'||r.fwd!=null).map(([n,k])=>{const v=r[k];
   const w=v==null?0:Math.min(Math.abs(v),3)/3*50,l=v==null?50:v>=0?50:50-w;
   return `<div class="pil"><span>${n}</span><div class="ptrack"><i style="left:${l}%;width:${w}%;background:${v>=0?'var(--up)':'var(--dn)'}"></i></div><span class="num" style="text-align:right">${nf(v)}</span></div>`}).join('');
+ const NS=/점수 없음/.test(r.basis||'');
  const m=(lab,v,c='')=>`<div><span>${lab}</span><b class="num ${c}">${v}</b></div>`;
  $('#card').innerHTML=`<div class="card"><div>
   <div class="small mute">${esc(r.code)} · ${esc(r.mkt||'')} · ${esc(r.big||'')} › ${esc(r.mid||'')}</div>
   <h2 style="margin:4px 0 10px">${esc(r.name)}</h2>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">${r.basis?`<span class="badge b-mid">${esc(r.basis)}</span>`:''} ${badge(tlab(r)?'종합 '+tlab(r):'')} ${badge(qlab(r)?'품질 '+qlab(r):'')} ${r.reflect?badge('반영도 '+r.reflect):''}</div>
-  <div style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px">
+  ${NS?`<p style="margin:0 0 12px;font-size:15px;line-height:1.6">${r.big==='금융'?'금융업(은행·증권·보험)은 매출·영업이익률 잣대가 맞지 않아 품질점수를 매기지 않습니다.':'분기 재무 자료가 없어 품질점수를 매기지 않습니다.'} 주가, PBR, 증권사 추정치 기준 PER·ROE만 보여 드립니다.</p>`:''}
+  <div style="display:${NS?'none':'flex'};gap:28px;flex-wrap:wrap;margin-bottom:12px">
    <div><span class="small mute">종합점수</span><div class="num" style="font-size:38px;font-weight:700;line-height:1.1">${nf(r.total)}</div></div>
    <div><span class="small mute">백분위</span><div class="num" style="font-size:24px;font-weight:700">${r.t_pct==null?'—':Math.round(r.t_pct*100)+'%'}</div></div>
    <div><span class="small mute">그룹 내 순위</span><div class="num" style="font-size:24px;font-weight:700">${r.rank?r.rank+' / '+r.grp_n:'—'}</div></div>
    <div><span class="small mute">업종 내</span><div class="num" style="font-size:24px;font-weight:700">${pr?pr+' / '+peers.length:'—'}</div></div></div>
-  ${pil}
-  <p class="small mute" style="margin:6px 0 0">${r.fwd!=null?`종합 = 미래 70% + 과거실적 ${nf(r.past)} 30%`:'종합 = 과거실적 점수 (컨센서스 없음)'}</p>
+  ${NS?'':pil}
+  <p class="small mute" style="margin:6px 0 0">${NS?'':r.fwd!=null?`종합 = 미래 70% + 과거실적 ${nf(r.past)} 30%`:'종합 = 과거실적 점수 (컨센서스 없음)'}</p>
   ${r.warn?`<p class="small dn" style="margin:10px 0 0">주의: ${esc(r.warn)}</p>`:''}
   <p class="small mute" style="margin:8px 0 0">${esc(r.prod||'')}</p></div>
   <div>
   <div class="why">
-   ${why('성장',`매출 <b class="num ${cls(r.g_ttm)}">${pc(r.g_ttm)}</b> <span class="mute">최근 1년</span> · 최근 분기 <b class="num ${cls(r.g_q)}">${pc(r.g_q)}</b>`)}
-   ${why('지속성',`최근 4분기 중 <b class="num">${r.pos_share==null?'—':Math.round(r.pos_share*4)}분기</b> 매출 증가 · 이익률 흔들림 <b>${r.opm_vol==null?'—':r.opm_vol<.03?'작음':r.opm_vol<.08?'보통':'큼'}</b>`)}
-   ${why('수익성',`영업이익률 <b class="num">${pp(r.opm)}</b> · ROE <b class="num">${pp(r.roe)}</b>`)}
-   ${why('가치',`PBR <b class="num">${nf(r.pbr)}</b> <span class="mute">← ROE로 보면 적정 ${nf(r.fair_pbr)}</span>`,gap(r.pbr_disc))}
-   ${r.per27!=null?why('미래',`27E PER <b class="num">${nf(r.per27,1)}</b> <span class="mute">← 이익 성장(${pc(r.eps_g)})으로 보면 적정 ${nf(r.per_fair,1)}</span>`,gap(r.per_gap)):''}
+   ${NS?why('지표',`PBR <b class="num">${nf(r.pbr)}</b> · 27E ROE <b class="num">${pp(r.roef)}</b> · EPS 성장 26→27 <b class="num ${cls(r.eps_g)}">${pc(r.eps_g)}</b>`)+why('PER',`26E <b class="num">${nf(r.per26,1)}</b> → 27E <b class="num">${nf(r.per27,1)}</b>`):''}
+   ${NS?'':why('성장',`매출 <b class="num ${cls(r.g_ttm)}">${pc(r.g_ttm)}</b> <span class="mute">최근 1년</span> · 최근 분기 <b class="num ${cls(r.g_q)}">${pc(r.g_q)}</b>`)}
+   ${NS?'':why('지속성',`최근 4분기 중 <b class="num">${r.pos_share==null?'—':Math.round(r.pos_share*4)}분기</b> 매출 증가 · 이익률 흔들림 <b>${r.opm_vol==null?'—':r.opm_vol<.03?'작음':r.opm_vol<.08?'보통':'큼'}</b>`)}
+   ${NS?'':why('수익성',`영업이익률 <b class="num">${pp(r.opm)}</b> · ROE <b class="num">${pp(r.roe)}</b>`)}
+   ${NS?'':why('가치',`PBR <b class="num">${nf(r.pbr)}</b> <span class="mute">← ROE로 보면 적정 ${nf(r.fair_pbr)}</span>`,gap(r.pbr_disc))}
+   ${!NS&&r.per27!=null?why('미래',`PER 26E <b class="num">${nf(r.per26,1)}</b> → 27E <b class="num">${nf(r.per27,1)}</b> <span class="mute">← 이익 성장(${pc(r.eps_g)})으로 보면 적정 ${nf(r.per_fair,1)}</span>`,gap(r.per_gap)):''}
   </div>
   <p class="small mute" style="margin:12px 0 0">시가총액 ${r.mcap==null?'—':r.mcap>=1e4?(r.mcap/1e4).toLocaleString(undefined,{maximumFractionDigits:1})+'조':r.mcap.toLocaleString()+'억'} · 하루 거래대금 ${r.liq==null?'—':Math.round(r.liq).toLocaleString()+'억'} · 3개월 주가 <span class="${cls(r.mom3)}">${pc(r.mom3)}</span></p>
   <details class="more"><summary>숫자 전체 보기</summary><div class="mets">
@@ -252,7 +255,7 @@ function show(code){const r=R.find(x=>x.code===code);if(!r)return;$('#sug').styl
    ${m('OPM TTM',pp(r.opm))}${m('분기 OPM 변동성',pp(r.opm_vol))}${m('ROE TTM',pp(r.roe))}
    ${m('ROE 1년 변화',r.d_roe==null?'—':(r.d_roe>0?'+':'')+(r.d_roe*100).toFixed(1)+'%p',cls(r.d_roe))}${m('PBR',nf(r.pbr))}${m('적정 PBR (ROE 기준)',nf(r.fair_pbr))}
    ${m('적정 PBR 대비 여유',pc(r.pbr_disc,0),cls(r.pbr_disc))}${m('영업이익 / 시총',pp(r.ey))}${m('3개월 주가',pc(r.mom3),cls(r.mom3))}
-   ${r.per27!=null||r.roef!=null?m('27E PER',nf(r.per27,1))+m('적정 27E PER (성장 대비)',nf(r.per_fair,1))+m('27E PER 여유',pc(r.per_gap,0),cls(r.per_gap))+m('EPS 성장 26→27',pc(r.eps_g),cls(r.eps_g))+m('27E ROE',pp(r.roef))+m('적정 PBR (27E ROE)',nf(r.pbr_fair_f)):''}
+   ${r.per27!=null||r.roef!=null?m('26E PER',nf(r.per26,1))+m('27E PER',nf(r.per27,1))+m('적정 27E PER (성장 대비)',nf(r.per_fair,1))+m('27E PER 여유',pc(r.per_gap,0),cls(r.per_gap))+m('EPS 성장 26→27',pc(r.eps_g),cls(r.eps_g))+m('27E ROE',pp(r.roef))+m('적정 PBR (27E ROE)',nf(r.pbr_fair_f)):''}
    ${m('품질점수',nf(r.quality))}
   </div></details>
   <p class="small mute" style="margin:14px 0 6px">같은 업종(${esc(r.mid||'')}) 상위</p>
@@ -263,8 +266,8 @@ $('#q').addEventListener('input',showSug);
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const L=find(e.target.value);if(L[0])show(L[0].code)}if(e.key==='Escape')$('#sug').style.display='none'});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){e.preventDefault();show(b.dataset.c);$('#search').scrollIntoView({behavior:'smooth'})}else if(!e.target.closest('.sbox'))$('#sug').style.display='none'});
 // list
-const COLS=[['name','종목명','l'],['mid','산업(중)','l'],['basis','기준','l'],['total','종합'],['past','과거'],['fwd','미래'],['quality','품질'],['z_성장','성장'],['z_지속성','지속'],['z_수익성','수익'],['z_가치','가치'],['opm','OPM'],['roe','ROE'],['pbr','PBR'],['per27','27E PER'],['per_gap','PER 여유'],['mom3','3개월'],['reflect','반영도','l']];
-const COLS_FV=[['name','종목명','l'],['mid','산업(중)','l'],['per27','27E PER'],['per_fair','적정 PER'],['per_gap','PER 여유'],['eps_g','EPS 성장 26→27'],['pbr','PBR'],['pbr_fair_f','적정 PBR'],['eps_path','27E EPS 경로 (6개월 전→3개월 전→최근)','l'],['eps_dir','추정치','l'],['mom3','3개월'],['cyc','주의','l'],['reflect','반영도','l']];
+const COLS=[['name','종목명','l'],['mid','산업(중)','l'],['basis','기준','l'],['total','종합'],['past','과거'],['fwd','미래'],['quality','품질'],['z_성장','성장'],['z_지속성','지속'],['z_수익성','수익'],['z_가치','가치'],['opm','OPM'],['roe','ROE'],['pbr','PBR'],['per26','26E PER'],['per27','27E PER'],['per_gap','PER 여유'],['mom3','3개월'],['reflect','반영도','l']];
+const COLS_FV=[['name','종목명','l'],['mid','산업(중)','l'],['per26','26E PER'],['per27','27E PER'],['per_fair','적정 PER'],['per_gap','PER 여유'],['eps_g','EPS 성장 26→27'],['pbr','PBR'],['pbr_fair_f','적정 PBR'],['eps_path','27E EPS 경로 (6개월 전→3개월 전→최근)','l'],['eps_dir','추정치','l'],['mom3','3개월'],['cyc','주의','l'],['reflect','반영도','l']];
 const NOTES={fv:'27E 이익 대비 지금 주가가 싼 종목(미래 축 상위 20%, 컨센서스 있는 거래대금 10억↑). 2026년 검증에서 3개월 뒤 8번 모두 평균을 이겼습니다. 추정치가 깎이는 중이면 싼 게 아니라 이익이 줄어드는 것일 수 있어 기본으로 뺍니다. "사이클"은 반도체·정유·해운·화학·철강처럼 지금 이익이 정점일 수 있는 업종입니다.',top:'각 그룹(컨센서스 반영 / 실적만) 안에서 종합점수 상위 20%. "(저)"는 거래대금 하루 10억 미만 저유동성 종목입니다.',gq:'품질점수 상위 20%이면서 반영도 분석에서 "덜 따라감"으로 나온 종목 — 두 분석의 교집합.',all:'모든 종목. 행을 누르면 위 검색 카드에 자세히 나옵니다.'};
 function listRows(){let L=R.filter(r=>r.total!=null);
  if(tab==='fv'){L=L.filter(r=>r.fv_pct!=null&&r.fv_pct>=.8&&liq(r));if($('#ftrap').checked)L=L.filter(r=>r.eps_dir!=='하향'&&r.eps_dir!=='이력부족'&&r.big!=='지주사'&&!/적자/.test(r.warn||''))}
@@ -273,7 +276,7 @@ function listRows(){let L=R.filter(r=>r.total!=null);
  const b=$('#fbig').value;if(b)L=L.filter(r=>r.big===b);
  return L.sort((a,c)=>{const x=a[sortK],y=c[sortK];if(x==null)return 1;if(y==null)return -1;return(typeof x==='string'?x.localeCompare(y):x-y)*sortD})}
 const ek=v=>v==null?'—':Math.abs(v)>=1e4?(v/1e4).toFixed(1)+'만':Math.round(v).toLocaleString();
-function fmt(k,v,r){if(k==='eps_path')return Array.isArray(v)?v.map(ek).join(' → '):'—';if(k==='eps_dir')return v?`<span class="badge ${v==='상향'?'b-top':v==='하향'?'b-bot':'b-mid'}">${esc(v)}</span>`:'';if(k==='cyc')return [v?'사이클':'',r&&r.big==='지주사'?'지주사':'',r&&/적자/.test(r.warn||'')?'적자':''].filter(Boolean).join(' · ');if(k==='per_fair')return nf(v,1);if(k==='pbr_fair_f')return nf(v);if(k==='eps_g')return pc(v,0);if(['total','past','fwd','quality','z_성장','z_지속성','z_수익성','z_가치','pbr'].includes(k))return nf(v);if(k==='per27')return nf(v,1);if(['pbr_disc','mom3','per_gap'].includes(k))return pc(v,0);if(k==='opm'||k==='roe')return pp(v);return esc(v??'')}
+function fmt(k,v,r){if(k==='eps_path')return Array.isArray(v)?v.map(ek).join(' → '):'—';if(k==='eps_dir')return v?`<span class="badge ${v==='상향'?'b-top':v==='하향'?'b-bot':'b-mid'}">${esc(v)}</span>`:'';if(k==='cyc')return [v?'사이클':'',r&&r.big==='지주사'?'지주사':'',r&&/적자/.test(r.warn||'')?'적자':''].filter(Boolean).join(' · ');if(k==='per_fair')return nf(v,1);if(k==='pbr_fair_f')return nf(v);if(k==='eps_g')return pc(v,0);if(['total','past','fwd','quality','z_성장','z_지속성','z_수익성','z_가치','pbr'].includes(k))return nf(v);if(k==='per27'||k==='per26')return nf(v,1);if(['pbr_disc','mom3','per_gap'].includes(k))return pc(v,0);if(k==='opm'||k==='roe')return pp(v);return esc(v??'')}
 function renderList(){const CC=tab==='fv'?COLS_FV:COLS;$('#ftrapL').hidden=tab!=='fv';const L=listRows(),n=Math.max(1,Math.ceil(L.length/50));page=Math.min(page,n-1);
  $('#tabnote').textContent=NOTES[tab];$('#cnt').textContent=L.length+'개';
  $('#tbl thead').innerHTML='<tr>'+CC.map(([k,h,c])=>`<th class="${c||''}" data-k="${k}">${h}${sortK===k?(sortD<0?' ↓':' ↑'):''}</th>`).join('')+'</tr>';
