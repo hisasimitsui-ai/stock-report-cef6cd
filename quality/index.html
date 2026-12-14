@@ -249,7 +249,7 @@ function svgChart(labels,series,{h=280,fy=v=>v,R=64,lo0=null,W=760}={}){
  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<13)ends[i].y=ends[i-1].y+13;
  ends.forEach(e=>g+=`<text x="${W-R+6}" y="${e.y+4}" font-size="12" font-weight="700" fill="${e.c}">${esc(e.t)}</text>`);
  return `<svg viewBox="0 0 ${W} ${h}" role="img" class="num">${g}</svg>`}
-function finBox(F){if(!F||!F.q)return'<h3>실적</h3><p class="small mute">FnGuide 재무 자료가 없는 종목입니다.</p>';
+function finBox(F,P){if(!F||!F.q)return P&&P.s?`<h3>실적 <span class="small mute" style="font-weight:400">억원 · ${P.ct==='P'?'별도':'연결'}</span></h3>${perfTable(P)}`:'<h3>실적</h3><p class="small mute">FnGuide 재무 자료가 없는 종목입니다.</p>';
  const q=F.q,y=F.y,cu=F.cum,opm=(o,s)=>o==null||!s?'—':pp(o/s);
  const yq=(k)=>chg(q[k][q[k].length-1],q[k][0]);
  const qt=`<div class="scroll"><table><thead><tr><th class="l">분기</th>${q.h.map((h,i)=>`<th>${h}${i===0?'<br><span class="mute" style="font-weight:400">전년동기</span>':''}</th>`).join('')}<th>YoY</th></tr></thead><tbody>
@@ -261,8 +261,24 @@ function finBox(F){if(!F||!F.q)return'<h3>실적</h3><p class="small mute">FnGui
   yt=`<div class="scroll" style="margin-top:14px"><table><thead><tr><th class="l">연간</th>${H.map(h=>`<th>${h}</th>`).join('')}${cu&&cu.h.length===2?'<th>YoY</th>':''}</tr></thead><tbody>
   ${[['매출액','s'],['영업이익','op'],['순이익','np']].map(([n,k])=>`<tr><td class="l">${n}</td>${V(k).map(v=>`<td class="num ${v<0?'dn':''}">${eok(v)}</td>`).join('')}${cu&&cu.h.length===2?`<td class="num">${chg(cu[k][1],cu[k][0])}</td>`:''}</tr>`).join('')}
   <tr><td class="l mute">영업이익률</td>${V('op').map((v,i)=>`<td class="num mute">${opm(v,V('s')[i])}</td>`).join('')}${cu&&cu.h.length===2?'<td></td>':''}</tr></tbody></table></div>`}
+ if(P&&P.s)yt=perfTable(P);
  return `<h3>실적 <span class="small mute" style="font-weight:400">억원 · ${F.ct==='P'?'별도':'연결'} · 순이익은 지배주주 기준(없으면 전체)</span></h3>${qt}${yt}`}
-function cnsBox(r,D,px,wide){const C=D.cns,F=D.fin;if(!C)return'<h3>컨센서스</h3><p class="small mute">증권사 추정치가 없는 종목입니다.</p>';
+function perfTable(P){const n=P.y.length,L=P.y.map((y,i)=>y.slice(2,4)+(P.e[i]?'E':'A')),eb=i=>P.e[i]?' style="background:var(--mint);color:var(--mintink)"':'';
+ const v=(k,i)=>P[k]?P[k][i]:null,cell=(x,i,f,c='')=>`<td class="num ${c}"${eb(i)}>${f(x)}</td>`;
+ const yoy=k=>P.y.map((_,i)=>i&&v(k,i-1)>0&&v(k,i)!=null?v(k,i)/v(k,i-1)-1:null);
+ const R=[['매출액','s',eok],['영업이익','op',eok],['순이익(지배)','np',eok],['EPS(원)','eps',won],['PER','per',x=>nf(x,1)],['PBR','pbr',x=>nf(x,2)],['배당(원)','dps',won]].filter(r=>P[r[1]]);
+ let b='';R.forEach(([nm,k,f])=>{b+=`<tr><td class="l">${nm}</td>${P.y.map((_,i)=>cell(v(k,i),i,f,v(k,i)<0?'dn':'')).join('')}</tr>`;
+  if(k==='s'||k==='op'){const g=yoy(k);b+=`<tr><td class="l mute small">&nbsp;증가율</td>${g.map((x,i)=>cell(x,i,y=>y==null?'':pc(y,0),'small '+cls(x))).join('')}</tr>`}
+  if(k==='op'&&P.s)b+=`<tr><td class="l mute small">&nbsp;영업이익률</td>${P.y.map((_,i)=>cell(v('s',i)?v('op',i)/v('s',i):null,i,y=>y==null?'—':pp(y),'small mute')).join('')}</tr>`;
+  if(k==='np'&&P.eq)b+=`<tr><td class="l mute small">&nbsp;ROE</td>${P.y.map((_,i)=>cell(v('eq',i)>0&&v('np',i)!=null?v('np',i)/((v('eq',i)+(v('eq',i-1)||v('eq',i)))/2):null,i,y=>y==null?'—':pp(y),'small mute')).join('')}</tr>`});
+ return `<div class="scroll" style="margin-top:14px"><table><thead><tr><th class="l">연간 <span class="mute" style="font-weight:400">(초록 = 추정)</span></th>${L.map((l,i)=>`<th${eb(i)}>${l}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>`}
+function trendBox(P){const T=P&&P.tr;if(!T||!T.rows)return'';const fy=(T.fy||'').slice(2,4);
+ const R=[['매출액',T.rows['매출액']||T.rows['영업수익'],eok],['영업이익',T.rows['영업이익'],eok],['순이익',T.rows['당기순이익'],eok],['EPS(원)',T.rows['EPS'],won]].filter(r=>r[1]);
+ if(!R.length)return'';const C=T.cols.slice(1).map(c=>c.replace('개월전','개월 전').replace('년전','년 전'));
+ return `<h3>${fy?fy+'E ':''}추정치는 어떻게 바뀌었나 <span class="small mute" style="font-weight:400">FnGuide · ${esc((T.asof||'').replace(/\//g,'-'))}</span></h3>
+ <div class="scroll"><table><thead><tr><th class="l"></th><th>현재</th>${C.map(c=>`<th>${c} 대비</th>`).join('')}</tr></thead><tbody>${R.map(([nm,a,f])=>`<tr><td class="l">${nm}</td><td class="num"><b>${f(a[0])}</b></td>${a.slice(1).map(x=>{const g=x>0&&a[0]!=null?a[0]/x-1:null;return `<td class="num"><span class="${cls(g)}">${g==null?'—':pc(g,1)}</span><br><span class="small mute">${f(x)}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="small mute" style="margin:6px 0 18px">각 칸 위는 그때 추정치에서 지금까지 바뀐 비율, 아래는 그때 추정치입니다.</p>`}
+function cnsBox(r,D,px,wide){const C=D.cns,F=D.fin;if(!C)return trendBox(D.perf)||'<h3>컨센서스</h3><p class="small mute">증권사 추정치가 없는 종목입니다.</p>';
  const fys=['2026','2027','2028'].filter(k=>C[k]&&C[k].some(v=>v!=null)),n=C.d.length;
  const at=(k,b)=>{const a=C[k];return n-1-b>=0?a[n-1-b]:null};
  const rv=(a,b)=>a==null||b==null||!b?null:(a-b)/Math.abs(b);
@@ -272,7 +288,9 @@ function cnsBox(r,D,px,wide){const C=D.cns,F=D.fin;if(!C)return'<h3>컨센서스
  let pg='';const sh=r._o&&r._o.mcap&&px?r._o.mcap*1e8/px:null;
  if(F&&F.cum&&F.cum.h[1]==='26.09'&&C.now['2026']&&sh){const e=C.now['2026']*sh/1e8,a=F.cum.np[1];if(e>0&&a!=null)pg=`<p class="small" style="margin:8px 0 0">26E 순이익(EPS×주식수 ≈ <b class="num">${eok(e)}억</b>) 대비 1~3분기 누적 <b class="num">${eok(a)}억</b> = <b class="num">${Math.round(a/e*100)}%</b> 달성 <span class="mute">(세 분기면 보통 75% 안팎)</span></p>`}
  const ch=svgChart(C.d.map(d=>d.slice(0,5)),fys.map((k,i)=>({v:C[k],c:['var(--mute)','var(--ink)','var(--up)'][['2026','2027','2028'].indexOf(k)],w:k==='2027'?2.4:1.6,dash:k==='2028'?'5 4':'',lab:k.slice(2)+'E'})),{h:250,R:44,W:innerWidth<700?420:wide?1000:520,fy:v=>Math.abs(v)>=1e4?(v/1e4).toFixed(1)+'만':Math.round(v).toLocaleString()});
- return `<h3>EPS 컨센서스 <span class="small mute" style="font-weight:400">FnGuide 평균 · ${esc(C.now.d)} 기준</span></h3>${tb}${hl}${pg}<p class="small mute" style="margin:14px 0 4px">월말 추정치 경로</p>${ch}`}
+ const P=D.perf,fi=P&&P.y?P.y.indexOf('2026/12'):-1;
+ if(F&&F.cum&&F.cum.h[1]==='26.09'&&fi>=0&&P.op&&P.op[fi]>0){const a1=F.cum.op[1],a2=F.cum.np[1],e2=P.np?P.np[fi]:null;pg=`<p class="small" style="margin:8px 0 0">26E 대비 1~3분기 누적 달성률: 영업이익 <b class="num">${a1==null?'—':Math.round(a1/P.op[fi]*100)+'%'}</b>${e2>0&&a2!=null?` · 순이익 <b class="num">${Math.round(a2/e2*100)}%</b>`:''} <span class="mute">(세 분기면 보통 75% 안팎)</span></p>`}
+ return trendBox(P)+`<h3>EPS 컨센서스 <span class="small mute" style="font-weight:400">FnGuide 평균 · ${esc(C.now.d)} 기준</span></h3>${tb}${hl}${pg}<p class="small mute" style="margin:14px 0 4px">월말 추정치 경로</p>${ch}`}
 function bandBox(r,D){const B=D.band;if(!B)return'';const f=B.f||[],px=B.px;
  const ok=px.map((p,i)=>p&&f[i]>0?p/f[i]:null),vs=ok.filter(v=>v!=null);
  if(!f.length||vs.length<8)return `<h3>PER 밴드</h3><p class="small mute">${f.length?'12개월 선행 EPS가 적자이거나 이력이 짧아 PER 밴드를 그리지 않습니다.':'증권사 추정치가 없어 PER 밴드를 그릴 수 없습니다.'}</p>`+svgChart(B.d,[{v:px,c:'var(--ink)',w:2,lab:'주가'}],{h:240,R:40,W:innerWidth<700?440:1000,fy:v=>Math.round(v).toLocaleString()});
@@ -295,9 +313,10 @@ function detail(r){const el=$('#detail');if(!el)return;const code=r.code;
  if(el.dataset.c!==code)el.innerHTML='<p class="small mute" style="margin-top:18px">재무·컨센서스 불러오는 중…</p>';el.dataset.c=code;
  dget(code).then(x=>{if(CUR!==code)return;if(!x||!x.d){el.innerHTML='<p class="small mute" style="margin-top:18px">이 종목은 상세 재무 자료가 아직 없습니다.</p>';return}
   const D=x.d,px=(live()&&r.cur)?r.cur:(D.band?D.band.px[D.band.px.length-1]:null);
-  const hasF=D.fin&&D.fin.q,hasC=!!D.cns;
-  el.innerHTML=`<div class="det">${hasF?`<div${hasC?'':' class="full"'}>${finBox(D.fin)}</div>`:''}${hasC||!hasF?`<div${hasF?'':' class="full"'}>${cnsBox(r,D,px,!hasF)}${hasF?'':'<p class="small mute" style="margin:10px 0 0">분기 재무 자료(FnGuide)가 없는 종목이라 실적 표는 생략했습니다.</p>'}</div>`:''}<div class="full">${bandBox(r,D)}</div></div>
-  <p class="small mute" style="margin:8px 0 0">자료: FnGuide(${hasF?`실적 ${esc(D.fin.q.h[D.fin.q.h.length-1])} 분기까지`:''}${hasF&&hasC?', ':''}${hasC?`컨센서스 ${esc(D.cns.now.d)}`:''}) · 한국투자증권(주가 ${esc(x.m.asof)}). 투자 권유가 아닌 분석 자료입니다.</p>`})}
+  const hasF=(D.fin&&D.fin.q)||(D.perf&&D.perf.s),hasC=!!D.cns;
+  const wideF=!!(D.perf&&D.perf.s);
+  el.innerHTML=`<div class="det">${hasF?`<div${hasC&&!wideF?'':' class="full"'}>${finBox(D.fin,D.perf)}</div>`:''}${hasC||!hasF?`<div${hasF&&!wideF?'':' class="full"'}>${cnsBox(r,D,px,!hasF||wideF)}${hasF?'':'<p class="small mute" style="margin:10px 0 0">분기 재무 자료(FnGuide)가 없는 종목이라 실적 표는 생략했습니다.</p>'}</div>`:''}<div class="full">${bandBox(r,D)}</div></div>
+  <p class="small mute" style="margin:8px 0 0">자료: FnGuide(${hasF?(D.fin&&D.fin.q?`실적 ${esc(D.fin.q.h[D.fin.q.h.length-1])} 분기까지`:'실적'):''}${hasF&&hasC?', ':''}${hasC?`컨센서스 ${esc(D.cns.now.d)}`:''}) · 한국투자증권(주가 ${esc(x.m.asof)}). 투자 권유가 아닌 분석 자료입니다.</p>`})}
 // search
 function find(s){s=s.trim();if(!s)return[];const sl=s.toLowerCase();
  const ex=R.filter(r=>r.code===s||r.name===s);const pt=R.filter(r=>!ex.includes(r)&&(r.name.toLowerCase().includes(sl)||r.code.startsWith(s)));return ex.concat(pt).slice(0,8)}
