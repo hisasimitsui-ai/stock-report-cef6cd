@@ -231,7 +231,7 @@ function method(){
 // ---- 재무 · 컨센서스 · PER 밴드 (web/detail/dNN.json, fin_detail.py가 만듦) ----
 const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return s=>{let c=0xFFFFFFFF;for(const ch of new TextEncoder().encode(s))c=t[(c^ch)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
 const DS={};
-const dget=c=>{const k='d'+String(CRC(c)%32).padStart(2,'0');return(DS[k]||(DS[k]=fetch('detail/'+k+'.json?v='+encodeURIComponent(M.updated||'')).then(x=>x.ok?x.json():null).catch(()=>null))).then(j=>j?{m:j.meta,d:j.rows[c]}:null)};
+const dget=c=>{const k='d'+String(CRC(c)%32).padStart(2,'0');return(DS[k]||(DS[k]=fetch('detail/'+k+'.json?v='+encodeURIComponent(M.updated||'')+'&t='+Date.now()).then(x=>x.ok?x.json():null).catch(()=>null))).then(j=>{if(!j){delete DS[k];return null}return{m:j.meta,d:j.rows[c]}})};
 const eok=v=>v==null?'—':Math.round(v).toLocaleString();
 const won=v=>v==null?'—':Math.round(v).toLocaleString();
 const chg=(a,b)=>a==null||b==null?'—':b>0?(a>0?`<span class="${cls(a/b-1)}">${pc(a/b-1,0)}</span>`:'<span class="dn">적자전환</span>'):(a>0?'<span class="up">흑자전환</span>':'<span class="dn">적자지속</span>');
