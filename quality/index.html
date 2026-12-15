@@ -122,6 +122,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
    <button role="tab" data-t="top" aria-selected="true">종합 상위 20%</button>
    <button role="tab" data-t="gq" aria-selected="false">좋은 회사 · 주가 덜 따라감</button>
    <button role="tab" data-t="fv" aria-selected="false">미래 이익 대비 쌈</button>
+   <button role="tab" data-t="rc" aria-selected="false">김경록 리서치 등급</button>
    <button role="tab" data-t="all" aria-selected="false">전체</button>
   </div>
   <p class="mute small" id="tabnote" style="margin:0 0 10px"></p>
@@ -315,7 +316,7 @@ function detail(r){const el=$('#detail');if(!el)return;const code=r.code;
   const D=x.d,px=(live()&&r.cur)?r.cur:(D.band?D.band.px[D.band.px.length-1]:null);
   const hasF=(D.fin&&D.fin.q)||(D.perf&&D.perf.s),hasC=!!D.cns;
   const wideF=!!(D.perf&&D.perf.s);
-  el.innerHTML=`<div class="det">${hasF?`<div${hasC&&!wideF?'':' class="full"'}>${finBox(D.fin,D.perf)}</div>`:''}${hasC||!hasF?`<div${hasF&&!wideF?'':' class="full"'}>${cnsBox(r,D,px,!hasF||wideF)}${hasF?'':'<p class="small mute" style="margin:10px 0 0">분기 재무 자료(FnGuide)가 없는 종목이라 실적 표는 생략했습니다.</p>'}</div>`:''}<div class="full">${bandBox(r,D)}</div></div>
+  el.innerHTML=`<div class="det">${r.rc?`<div class="full">${rcBox(r)}</div>`:''}${hasF?`<div${hasC&&!wideF?'':' class="full"'}>${finBox(D.fin,D.perf)}</div>`:''}${hasC||!hasF?`<div${hasF&&!wideF?'':' class="full"'}>${cnsBox(r,D,px,!hasF||wideF)}${hasF?'':'<p class="small mute" style="margin:10px 0 0">분기 재무 자료(FnGuide)가 없는 종목이라 실적 표는 생략했습니다.</p>'}</div>`:''}<div class="full">${bandBox(r,D)}</div></div>
   <p class="small mute" style="margin:8px 0 0">자료: FnGuide(${hasF?(D.fin&&D.fin.q?`실적 ${esc(D.fin.q.h[D.fin.q.h.length-1])} 분기까지`:'실적'):''}${hasF&&hasC?', ':''}${hasC?`컨센서스 ${esc(D.cns.now.d)}`:''}) · 한국투자증권(주가 ${esc(x.m.asof)}). 투자 권유가 아닌 분석 자료입니다.</p>`})}
 // search
 function find(s){s=s.trim();if(!s)return[];const sl=s.toLowerCase();
@@ -375,23 +376,39 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)
 // list
 const COLS=[['name','종목명','l'],['chg','오늘'],['mid','산업(중)','l'],['basis','기준','l'],['total','종합'],['past','과거'],['fwd','미래'],['quality','품질'],['z_성장','성장'],['z_지속성','지속'],['z_수익성','수익'],['z_가치','가치'],['opm','OPM'],['roe','ROE'],['pbr','PBR'],['per26','26E PER'],['per27','27E PER'],['per_gap','PER 여유'],['mom3','3개월'],['reflect','반영도','l']];
 const COLS_FV=[['name','종목명','l'],['chg','오늘'],['mid','산업(중)','l'],['per26','26E PER'],['per27','27E PER'],['per_fair','적정 PER'],['per_gap','PER 여유'],['eps_g','EPS 성장 26→27'],['pbr','PBR'],['pbr_fair_f','적정 PBR'],['eps_path','27E EPS 경로 (6개월 전→3개월 전→최근)','l'],['eps_dir','추정치','l'],['mom3','3개월'],['cyc','주의','l'],['reflect','반영도','l']];
-const NOTES={fv:'27E 이익 대비 지금 주가가 싼 종목(미래 축 상위 20%, 컨센서스 있는 거래대금 10억↑). 2026년 검증에서 3개월 뒤 8번 모두 평균을 이겼습니다. 추정치가 깎이는 중이면 싼 게 아니라 이익이 줄어드는 것일 수 있어 기본으로 뺍니다. "사이클"은 반도체·정유·해운·화학·철강처럼 지금 이익이 정점일 수 있는 업종입니다.',top:'각 그룹(컨센서스 반영 / 실적만) 안에서 종합점수 상위 20%. "(저)"는 거래대금 하루 10억 미만 저유동성 종목입니다.',gq:'품질점수 상위 20%이면서 반영도 분석에서 "덜 따라감"으로 나온 종목 — 두 분석의 교집합.',all:'모든 종목. 행을 누르면 위 검색 카드에 자세히 나옵니다.'};
-function listRows(){let L=R.filter(r=>r.total!=null);
+const COLS_RC=[['name','종목명','l'],['chg','오늘'],['mid','산업(중)','l'],['rc_grade','등급','l'],['rc_score','점수'],['rc_basis','가격 기준','l'],['rc_now','지금 배수'],['rc_band','밴드 (하단·중간·상단)','l'],['rc_pos','밴드 위치'],['rc_r3','27E EPS 3개월'],['rc_r1','1개월'],['rc_tpos','후행 PER 위치'],['rc_gap','밴드 중간까지']];
+let RC=null;
+const RCG=g=>g?`<span class="badge ${/선호/.test(g)&&!/비선호/.test(g)?'b-top':/비선호|경계/.test(g)?'b-bot':'b-mid'}">${esc(g)}</span>`:'';
+function mergeRC(){if(!RC||!R.length)return;R.forEach(r=>{const x=RC.rows[r.code];r.rc=x||null;if(!x)return;const pb=x.basis==='PBR 밴드';
+ r.rc_grade=x.grade||null;r.rc_score=x.score??null;r.rc_basis=x.basis||null;r.rc_now=pb?x.pbr_now:x.fper;r.rc_pos=pb?x.pbr_pct:x.fper_pct;
+ const B=pb?x.pbr_band:x.fper_band;r.rc_band=B?B.map(v=>nf(v,pb?2:1)).join(' · '):null;r.rc_r3=x.r3??null;r.rc_r1=x.r1??null;r.rc_tpos=x.tper_pct??null;r.rc_gap=x.fair_gap??null})}
+function loadRC(){fetch('research.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;RC=j;mergeRC();renderList();if(CUR)show(CUR)}).catch(()=>{})}
+function rcBox(r){const x=r.rc;if(!x||!x.grade)return x?`<h3>김경록 리서치센터</h3><p class="small mute">증권사 추정치 이력이나 밴드 자료가 부족해 등급을 매기지 않았습니다.${x.tper!=null?` 후행 PER ${nf(x.tper,1)}배(최근 2년 중 ${Math.round(x.tper_pct*100)}% 위치).`:''}</p>`:'';
+ const pb=x.basis==='PBR 밴드',B=pb?x.pbr_band:x.fper_band,now=pb?x.pbr_now:x.fper,pos=pb?x.pbr_pct:x.fper_pct;
+ const posT=pos==null?'':pos<=.25?'밴드 하단':pos<=.5?'밴드 중하단':pos<=.75?'밴드 중상단':'밴드 상단';
+ const bar=`<div style="position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#b8f5d0,var(--line),#ffd5d2);margin:8px 0 2px;max-width:520px"><span style="position:absolute;left:calc(${Math.round((pos||0)*100)}% - 6px);top:-3px;width:12px;height:16px;border-radius:4px;background:var(--ink)"></span></div><div class="small mute" style="display:flex;justify-content:space-between;max-width:520px"><span>하단 ${nf(B[0],pb?2:1)}배</span><span>중간 ${nf(B[1],pb?2:1)}배</span><span>상단 ${nf(B[2],pb?2:1)}배</span></div>`;
+ return `<h3>김경록 리서치센터 ${RCG(x.grade)} <span class="num" style="font-size:22px;margin-left:6px">${nf(x.score,0)}점</span></h3>
+ <div style="margin:10px 0"><b>가격 위치</b> · ${pb?'PBR':'12개월 선행 PER'} ${nf(now,pb?2:1)}배, ${posT} (${Math.round(pos*100)}%)${pb?' — 사이클 업종이라 이익 정점의 착시를 피하려고 PBR 밴드로 판단':''}${bar}</div>
+ <div style="margin:10px 0"><b>이익 추정치</b> · 27E EPS 3개월 ${pc(x.r3)} · 1개월 ${x.r1==null?'—':pc(x.r1)} → ${x.dir}</div>
+ <div style="margin:10px 0"><b>참고</b> · ${x.fper!=null&&pb?`선행 PER ${nf(x.fper,1)}배 · `:''}${x.tper!=null?`후행 PER ${nf(x.tper,1)}배(최근 2년 중 ${Math.round(x.tper_pct*100)}% 위치) · `:''}${x.fair?`밴드 중간 기준 주가 ${Math.round(x.fair).toLocaleString()}원 (${pc(x.fair_gap,0)})`:''}</div>
+ <p class="small mute" style="margin:6px 0 0">점수 = 가격 위치 50% + 이익 추정치 방향 50%. 70↑ 적극 선호 · 55↑ 선호 · 45↑ 중립 · 30↑ 비선호 · 그 밑 경계. 추정치가 3개월 3% 넘게 깎이면 중립까지만. 선행 PER 밴드는 컨센서스 기록이 시작된 2026년 1월부터라 아직 1년 길이입니다. 투자 권유가 아닌 분석 자료입니다.</p>`}
+const NOTES={rc:'김경록 리서치센터 등급: 지금 가격이 자기 밴드(선행 PER, 사이클 업종은 PBR)의 어디쯤인지와 27E 이익 추정치가 오르는지 깎이는지를 합친 점수입니다. 행을 누르면 위 카드에 근거가 나옵니다.',fv:'27E 이익 대비 지금 주가가 싼 종목(미래 축 상위 20%, 컨센서스 있는 거래대금 10억↑). 2026년 검증에서 3개월 뒤 8번 모두 평균을 이겼습니다. 추정치가 깎이는 중이면 싼 게 아니라 이익이 줄어드는 것일 수 있어 기본으로 뺍니다. "사이클"은 반도체·정유·해운·화학·철강처럼 지금 이익이 정점일 수 있는 업종입니다.',top:'각 그룹(컨센서스 반영 / 실적만) 안에서 종합점수 상위 20%. "(저)"는 거래대금 하루 10억 미만 저유동성 종목입니다.',gq:'품질점수 상위 20%이면서 반영도 분석에서 "덜 따라감"으로 나온 종목 — 두 분석의 교집합.',all:'모든 종목. 행을 누르면 위 검색 카드에 자세히 나옵니다.'};
+function listRows(){let L=tab==='rc'?R.filter(r=>r.rc_score!=null):R.filter(r=>r.total!=null);
  if(tab==='fv'){L=L.filter(r=>r.fv_pct!=null&&r.fv_pct>=.8&&liq(r));if($('#ftrap').checked)L=L.filter(r=>r.eps_dir!=='하향'&&r.eps_dir!=='이력부족'&&r.big!=='지주사'&&!/적자/.test(r.warn||''))}
  if(tab==='top')L=L.filter(r=>(liq(r)||r.basis==='컨센서스 반영(저)')&&r.t_pct>=.8);if(tab==='gq')L=L.filter(r=>r.q_pct>=.8&&r.reflect==='덜 따라감');
  if($('#fliq').checked)L=L.filter(liq);if($('#fhold').checked)L=L.filter(r=>r.big!=='지주사');
  const b=$('#fbig').value;if(b)L=L.filter(r=>r.big===b);
  return L.sort((a,c)=>{const x=a[sortK],y=c[sortK];if(x==null)return 1;if(y==null)return -1;return(typeof x==='string'?x.localeCompare(y):x-y)*sortD})}
 const ek=v=>v==null?'—':Math.abs(v)>=1e4?(v/1e4).toFixed(1)+'만':Math.round(v).toLocaleString();
-function fmt(k,v,r){if(k==='chg')return v==null?'':pc(v,1);if(k==='eps_path')return Array.isArray(v)?v.map(ek).join(' → '):'—';if(k==='eps_dir')return v?`<span class="badge ${v==='상향'?'b-top':v==='하향'?'b-bot':'b-mid'}">${esc(v)}</span>`:'';if(k==='cyc')return [v?'사이클':'',r&&r.big==='지주사'?'지주사':'',r&&/적자/.test(r.warn||'')?'적자':''].filter(Boolean).join(' · ');if(k==='per_fair')return nf(v,1);if(k==='pbr_fair_f')return nf(v);if(k==='eps_g')return pc(v,0);if(['total','past','fwd','quality','z_성장','z_지속성','z_수익성','z_가치','pbr'].includes(k))return nf(v);if(k==='per27'||k==='per26')return nf(v,1);if(['pbr_disc','mom3','per_gap'].includes(k))return pc(v,0);if(k==='opm'||k==='roe')return pp(v);return esc(v??'')}
-function renderList(){const CC=tab==='fv'?COLS_FV:COLS;$('#ftrapL').hidden=tab!=='fv';const L=listRows(),n=Math.max(1,Math.ceil(L.length/50));page=Math.min(page,n-1);
+function fmt(k,v,r){if(k==='rc_grade')return RCG(v);if(k==='rc_score')return nf(v,0);if(k==='rc_now')return nf(v,r&&r.rc_basis==='PBR 밴드'?2:1);if(['rc_pos','rc_tpos'].includes(k))return v==null?'—':Math.round(v*100)+'%';if(['rc_r3','rc_r1','rc_gap'].includes(k))return v==null?'—':pc(v,k==='rc_gap'?0:1);if(k==='chg')return v==null?'':pc(v,1);if(k==='eps_path')return Array.isArray(v)?v.map(ek).join(' → '):'—';if(k==='eps_dir')return v?`<span class="badge ${v==='상향'?'b-top':v==='하향'?'b-bot':'b-mid'}">${esc(v)}</span>`:'';if(k==='cyc')return [v?'사이클':'',r&&r.big==='지주사'?'지주사':'',r&&/적자/.test(r.warn||'')?'적자':''].filter(Boolean).join(' · ');if(k==='per_fair')return nf(v,1);if(k==='pbr_fair_f')return nf(v);if(k==='eps_g')return pc(v,0);if(['total','past','fwd','quality','z_성장','z_지속성','z_수익성','z_가치','pbr'].includes(k))return nf(v);if(k==='per27'||k==='per26')return nf(v,1);if(['pbr_disc','mom3','per_gap'].includes(k))return pc(v,0);if(k==='opm'||k==='roe')return pp(v);return esc(v??'')}
+function renderList(){const CC=tab==='fv'?COLS_FV:tab==='rc'?COLS_RC:COLS;$('#ftrapL').hidden=tab!=='fv';const L=listRows(),n=Math.max(1,Math.ceil(L.length/50));page=Math.min(page,n-1);
  $('#tabnote').textContent=NOTES[tab];$('#cnt').textContent=L.length+'개';
  $('#tbl thead').innerHTML='<tr>'+CC.map(([k,h,c])=>`<th class="${c||''}" data-k="${k}">${h}${sortK===k?(sortD<0?' ↓':' ↑'):''}</th>`).join('')+'</tr>';
- $('#tbl tbody').innerHTML=L.slice(page*50,page*50+50).map(r=>'<tr data-c="'+esc(r.code)+'">'+CC.map(([k,h,c])=>`<td class="${c?c:'num '+(['chg','pbr_disc','per_gap','mom3','eps_g','z_성장','z_지속성','z_수익성','z_가치','total','past','fwd','quality'].includes(k)?cls(r[k]):'')}">${k==='name'?'<b>'+esc(r.name)+'</b>':fmt(k,r[k],r)}</td>`).join('')+'</tr>').join('')||`<tr><td class="l" colspan="17">${tab==='fv'&&!M.cols.includes('fv_pct')?'이 목록은 오늘 저녁 자동 갱신(18:40) 뒤부터 나옵니다.':'조건에 맞는 종목이 없습니다.'}</td></tr>`;
+ $('#tbl tbody').innerHTML=L.slice(page*50,page*50+50).map(r=>'<tr data-c="'+esc(r.code)+'">'+CC.map(([k,h,c])=>`<td class="${c?c:'num '+(['chg','pbr_disc','per_gap','mom3','eps_g','z_성장','z_지속성','z_수익성','z_가치','total','past','fwd','quality','rc_r3','rc_r1','rc_gap'].includes(k)?cls(r[k]):'')}">${k==='name'?'<b>'+esc(r.name)+'</b>':fmt(k,r[k],r)}</td>`).join('')+'</tr>').join('')||`<tr><td class="l" colspan="17">${tab==='fv'&&!M.cols.includes('fv_pct')?'이 목록은 오늘 저녁 자동 갱신(18:40) 뒤부터 나옵니다.':'조건에 맞는 종목이 없습니다.'}</td></tr>`;
  $('#pinfo').textContent=(page+1)+' / '+n;$('#prev').disabled=page===0;$('#next').disabled=page>=n-1}
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;page=0;if(tab==='fv'){sortK='per_gap';sortD=-1}else if(sortK==='per_gap'){sortK='total';sortD=-1}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;page=0;if(tab==='fv'){sortK='per_gap';sortD=-1}else if(tab==='rc'){sortK='rc_score';sortD=-1}else if(sortK==='per_gap'||sortK.startsWith('rc_')){sortK='total';sortD=-1}
  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('#fliq').checked=tab==='all';renderList()});
-$('#tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;sortD=sortK===k?-sortD:(['name','mid','reflect','basis'].includes(k)?1:-1);sortK=k;renderList()}});
+$('#tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;sortD=sortK===k?-sortD:(['name','mid','reflect','basis','rc_basis','rc_band','rc_pos','rc_tpos'].includes(k)?1:-1);sortK=k;renderList()}});
 ['#fbig','#fhold','#fliq','#ftrap'].forEach(s=>$(s).addEventListener('change',()=>{page=0;renderList()}));
 $('#prev').addEventListener('click',()=>{page--;renderList()});$('#next').addEventListener('click',()=>{page++;renderList()});
 function industry(){const g={};R.filter(r=>liq(r)&&r.total!=null).forEach(r=>{const k=r.big+'|'+r.mid;(g[k]=g[k]||[]).push(r)});
@@ -399,7 +416,7 @@ function industry(){const g={};R.filter(r=>liq(r)&&r.total!=null).forEach(r=>{co
  $('#itbl tbody').innerHTML=rows.map(x=>`<tr><td class="l">${esc(x.b)}</td><td class="l">${esc(x.m)}</td><td class="num">${x.n}</td><td class="num"><b>${x.t.length}</b></td><td class="num ${cls(x.avg)}">${nf(x.avg)}</td><td class="l" style="white-space:normal">${x.t.map(r=>`<a href="#search" data-c="${esc(r.code)}" style="color:inherit">${esc(r.name)}</a>`).join(', ')}</td></tr>`).join('')}
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{M=d.meta;R=d.rows.map(a=>Object.fromEntries(M.cols.map((c,i)=>[c,a[i]])));
  [...new Set(R.map(r=>r.big).filter(Boolean))].sort().forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;$('#fbig').appendChild(o)});
- hero();method();renderList();industry();
+ hero();method();renderList();industry();loadRC();
  const hc=()=>{const m=location.hash.match(/c=([0-9A-Za-z]{6})/);return m?m[1]:null};
  const h=hc();show(h&&R.some(x=>x.code===h)?h:'005930');if(h)setTimeout(()=>$('#search').scrollIntoView(),50);
  loadLive();setInterval(()=>{const t=new Date(Date.now()+9*36e5),m=t.getUTCHours()*60+t.getUTCMinutes();if(t.getUTCDay()%6&&m>=540&&m<=960)loadLive()},300000);
