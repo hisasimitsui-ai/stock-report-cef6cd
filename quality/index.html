@@ -316,7 +316,7 @@ function detail(r){const el=$('#detail');if(!el)return;const code=r.code;
   const D=x.d,px=(live()&&r.cur)?r.cur:(D.band?D.band.px[D.band.px.length-1]:null);
   const hasF=(D.fin&&D.fin.q)||(D.perf&&D.perf.s),hasC=!!D.cns;
   const wideF=!!(D.perf&&D.perf.s);
-  el.innerHTML=`<div class="det">${r.rc?`<div class="full">${rcBox(r)}</div>`:''}${hasF?`<div${hasC&&!wideF?'':' class="full"'}>${finBox(D.fin,D.perf)}</div>`:''}${hasC||!hasF?`<div${hasF&&!wideF?'':' class="full"'}>${cnsBox(r,D,px,!hasF||wideF)}${hasF?'':'<p class="small mute" style="margin:10px 0 0">분기 재무 자료(FnGuide)가 없는 종목이라 실적 표는 생략했습니다.</p>'}</div>`:''}<div class="full">${bandBox(r,D)}</div></div>
+  el.innerHTML=`<div class="det">${r.rc?`<div class="full">${rcBox(r)}</div>`:''}${REP&&REP.stocks[r.code]?`<div class="full">${repBox(REP.stocks[r.code])}</div>`:''}${hasF?`<div${hasC&&!wideF?'':' class="full"'}>${finBox(D.fin,D.perf)}</div>`:''}${hasC||!hasF?`<div${hasF&&!wideF?'':' class="full"'}>${cnsBox(r,D,px,!hasF||wideF)}${hasF?'':'<p class="small mute" style="margin:10px 0 0">분기 재무 자료(FnGuide)가 없는 종목이라 실적 표는 생략했습니다.</p>'}</div>`:''}<div class="full">${bandBox(r,D)}</div></div>
   <p class="small mute" style="margin:8px 0 0">자료: FnGuide(${hasF?(D.fin&&D.fin.q?`실적 ${esc(D.fin.q.h[D.fin.q.h.length-1])} 분기까지`:'실적'):''}${hasF&&hasC?', ':''}${hasC?`컨센서스 ${esc(D.cns.now.d)}`:''}) · 한국투자증권(주가 ${esc(x.m.asof)}). 투자 권유가 아닌 분석 자료입니다.</p>`})}
 // search
 function find(s){s=s.trim();if(!s)return[];const sl=s.toLowerCase();
@@ -382,6 +382,12 @@ const RCG=g=>g?`<span class="badge ${/선호/.test(g)&&!/비선호/.test(g)?'b-t
 function mergeRC(){if(!RC||!R.length)return;R.forEach(r=>{const x=RC.rows[r.code];r.rc=x||null;if(!x)return;const pb=x.basis==='PBR 밴드';
  r.rc_grade=x.grade||null;r.rc_score=x.score??null;r.rc_basis=x.basis||null;r.rc_now=pb?x.pbr_now:x.fper;r.rc_pos=pb?x.pbr_pct:x.fper_pct;
  const B=pb?x.pbr_band:x.fper_band;r.rc_band=B?B.map(v=>nf(v,pb?2:1)).join(' · '):null;r.rc_r3=x.r3??null;r.rc_r1=x.r1??null;r.rc_tpos=x.tper_pct??null;r.rc_gap=x.fair_gap??null})}
+let REP=null;
+function loadREP(){fetch('reports.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REP=j;if(CUR)show(CUR)}).catch(()=>{})}
+function repBox(s){const dc=d=>d==='상향'?'b-top':d==='하향'?'b-bot':'b-mid';
+ return `<h3>증권사 보고서 <span class="small mute" style="font-weight:400">최근 30일 ${s.n30}건 · 상향 ${s.up} · 유지 ${s.flat} · 하향 ${s.down}${s.gap!=null?` · 27E 영업이익 컨센서스 대비 평균 ${pc(s.gap)}`:''}</span></h3>
+ <div style="overflow-x:auto"><table><thead><tr><th>날짜</th><th>증권사</th><th>27E 영업이익(억원)</th><th>27E EPS(원)</th><th>추정치</th><th>컨센서스 대비</th><th>분기 적중 오차</th></tr></thead><tbody>${s.reps.map(x=>`<tr><td>${esc(x.d)}</td><td>${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.b)}</a>`:esc(x.b)}</td><td class="num">${x.o27==null?'—':nf(x.o27,0)}${x.p27?` <span class="small mute">(전 ${nf(x.p27,0)})</span>`:''}</td><td class="num">${x.e27==null?'—':nf(x.e27,0)}</td><td>${x.dir?`<span class="badge ${dc(x.dir)}">${esc(x.dir)}</span>`:'—'}</td><td class="num">${x.gap==null?'—':pc(x.gap)}${x.chk.length?' <span class="badge b-bot">확인필요</span>':''}</td><td class="small">${x.acc?`${nf(x.acc.err*100,1)}% (${x.acc.n}건)`:'—'}</td></tr>${x.why?`<tr><td colspan="7" class="small mute">${esc(x.why)}</td></tr>`:''}`).join('')}</tbody></table></div>
+ <p class="small mute">텔레그램에 올라온 증권사 보고서를 제미나이가 읽어 옮긴 값입니다. 증권사 이름을 누르면 원문이 열립니다. 목표주가는 보지 않고 이익 추정치만 봅니다.</p>`}
 function loadRC(){fetch('research.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;RC=j;mergeRC();renderList();if(CUR)show(CUR)}).catch(()=>{})}
 function rcBox(r){const x=r.rc;if(!x||!x.grade)return x?`<h3>김경록 리서치센터</h3><p class="small mute">증권사 추정치 이력이나 밴드 자료가 부족해 등급을 매기지 않았습니다.${x.tper!=null?` 후행 PER ${nf(x.tper,1)}배(최근 2년 중 ${Math.round(x.tper_pct*100)}% 위치).`:''}</p>`:'';
  const pb=x.basis==='PBR 밴드',B=pb?x.pbr_band:x.fper_band,now=pb?x.pbr_now:x.fper,pos=pb?x.pbr_pct:x.fper_pct;
@@ -416,7 +422,7 @@ function industry(){const g={};R.filter(r=>liq(r)&&r.total!=null).forEach(r=>{co
  $('#itbl tbody').innerHTML=rows.map(x=>`<tr><td class="l">${esc(x.b)}</td><td class="l">${esc(x.m)}</td><td class="num">${x.n}</td><td class="num"><b>${x.t.length}</b></td><td class="num ${cls(x.avg)}">${nf(x.avg)}</td><td class="l" style="white-space:normal">${x.t.map(r=>`<a href="#search" data-c="${esc(r.code)}" style="color:inherit">${esc(r.name)}</a>`).join(', ')}</td></tr>`).join('')}
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{M=d.meta;R=d.rows.map(a=>Object.fromEntries(M.cols.map((c,i)=>[c,a[i]])));
  [...new Set(R.map(r=>r.big).filter(Boolean))].sort().forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;$('#fbig').appendChild(o)});
- hero();method();renderList();industry();loadRC();
+ hero();method();renderList();industry();loadRC();loadREP();
  const hc=()=>{const m=location.hash.match(/c=([0-9A-Za-z]{6})/);return m?m[1]:null};
  const h=hc();show(h&&R.some(x=>x.code===h)?h:'005930');if(h)setTimeout(()=>$('#search').scrollIntoView(),50);
  loadLive();setInterval(()=>{const t=new Date(Date.now()+9*36e5),m=t.getUTCHours()*60+t.getUTCMinutes();if(t.getUTCDay()%6&&m>=540&&m<=960)loadLive()},300000);
