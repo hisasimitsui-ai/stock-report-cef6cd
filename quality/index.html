@@ -28,6 +28,21 @@ pre,.scroll{overflow-x:auto}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<nav id="cat" aria-label="페이지">
+ <div class="catin">
+  <a href="#search" class="on">종목</a><a href="board.html">업종 게시판</a><a href="feedback.html">업종·품질 피드백</a>
+ </div>
+</nav>
+<style>
+#cat{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+#cat .catin{max-width:1240px;margin:0 auto;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+#cat .catin::-webkit-scrollbar{display:none}
+#cat a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;font-size:15px;border-radius:99px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card)}
+#cat a:hover{border-color:var(--ink)}
+#cat a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html{scroll-padding-top:70px}
+</style>
+
 
 <style>
 .hero{background:var(--mint);color:var(--mintink)}
@@ -93,20 +108,7 @@ pre,.scroll{overflow-x:auto}
 .det tbody tr{cursor:default}.det tbody tr:hover{background:none}.det svg{width:100%;height:auto;display:block}
 @media(max-width:900px){.det{grid-template-columns:1fr}}
 </style>
-<nav id="cat" aria-label="페이지">
- <div class="wrap catin">
-  <a href="#search" class="on">종목</a><a href="board.html">업종 게시판</a><a href="feedback.html">업종·품질 피드백</a>
- </div>
-</nav>
-<style>
-#cat{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
-#cat .catin{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
-#cat .catin::-webkit-scrollbar{display:none}
-#cat a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;font-size:15px;border-radius:99px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card)}
-#cat a:hover{border-color:var(--ink)}
-#cat a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-html{scroll-padding-top:70px}
-</style>
+
 <section class="band" id="search">
  <div class="wrap">
   <h2>종목 검색</h2>
