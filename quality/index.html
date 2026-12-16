@@ -115,6 +115,14 @@ th.l,td.l{text-align:left}td{padding:7px 8px;border-bottom:1px solid var(--line)
 tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
 .pg{display:flex;gap:10px;align-items:center;margin-top:14px}
 </style>
+<section class="band" id="chg" style="padding-top:0">
+ <div class="wrap">
+  <h2>추정치가 바뀐 종목 (최근 3일)</h2>
+  <p class="mute small" style="margin:0 0 10px">텔레그램에 올라온 증권사 기업 보고서에서 27E 영업이익 추정치를 3% 넘게 올리거나 내린 종목입니다. 변화가 큰 순서이고, 종목을 누르면 위에 상세가 열립니다.</p>
+  <div class="tabs" id="ctabs"><button data-k="" aria-selected="true">전체</button><button data-k="상향" aria-selected="false">상향</button><button data-k="하향" aria-selected="false">하향</button></div>
+  <div id="clist" style="overflow-x:auto"><p class="mute small">불러오는 중…</p></div>
+ </div>
+</section>
 <section class="band" id="notes" style="padding-top:0">
  <div class="wrap">
   <h2>산업·시황 보고서 요약</h2>
@@ -392,7 +400,12 @@ function mergeRC(){if(!RC||!R.length)return;R.forEach(r=>{const x=RC.rows[r.code
  r.rc_grade=x.grade||null;r.rc_score=x.score??null;r.rc_basis=x.basis||null;r.rc_now=pb?x.pbr_now:x.fper;r.rc_pos=pb?x.pbr_pct:x.fper_pct;
  const B=pb?x.pbr_band:x.fper_band;r.rc_band=B?B.map(v=>nf(v,pb?2:1)).join(' · '):null;r.rc_r3=x.r3??null;r.rc_r1=x.r1??null;r.rc_tpos=x.tper_pct??null;r.rc_gap=x.fair_gap??null})}
 let REP=null;
-function loadREP(){fetch('reports.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REP=j;renderNotes();if(CUR)show(CUR)}).catch(()=>{})}
+function loadREP(){fetch('reports.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REP=j;renderNotes();renderChg();if(CUR)show(CUR)}).catch(()=>{})}
+let CK='';
+function renderChg(){const el=document.getElementById('clist');if(!el)return;const L=((REP&&REP.meta&&REP.meta.changes)||[]).filter(x=>!CK||x.dir===CK);
+ if(!L.length){el.innerHTML='<p class="mute small">최근 3일 동안 추정치를 3% 넘게 바꾼 보고서가 없습니다.</p>';return}
+ el.innerHTML=`<table><thead><tr><th class="l">날짜</th><th class="l">종목</th><th class="l">증권사</th><th>27E 영업이익(억원)</th><th>변화</th><th>컨센서스 대비</th><th class="l">이유</th></tr></thead><tbody>${L.map(x=>`<tr data-c="${esc(x.c)}"><td class="l">${esc(x.d.slice(5))}</td><td class="l"><b>${esc(x.nm)}</b></td><td class="l">${esc(x.b)}</td><td class="num">${x.b0==null?'':nf(x.b0,0)+' → '}${x.a1==null?'—':nf(x.a1,0)}</td><td class="num"><span class="badge ${x.dir==='상향'?'b-top':'b-bot'}">${pc(x.r)}</span></td><td class="num">${x.gap==null?'—':pc(x.gap)}</td><td class="l small" style="white-space:normal;min-width:260px">${esc(x.why)}</td></tr>`).join('')}</tbody></table>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#ctabs button');if(b){CK=b.dataset.k;document.querySelectorAll('#ctabs button').forEach(z=>z.setAttribute('aria-selected',z===b));renderChg()}});
 let NK='',NN=10;
 function renderNotes(){const el=document.getElementById('nlist');if(!el)return;const L=((REP&&REP.notes)||[]).filter(x=>!NK||x.k===NK);
  if(!L.length){el.innerHTML='<p class="mute small">아직 요약된 보고서가 없습니다.</p>';document.getElementById('nmore').hidden=true;return}
@@ -411,14 +424,14 @@ function repBox(s){const dc=d=>d==='상향'?'b-top':d==='하향'?'b-bot':'b-mid'
   const q=x.q&&x.qop!=null?`<div style="margin:6px 0"><b>${esc(x.q)} 영업이익 추정</b> ${w(x.qop)}억${x.qc?` · 시장 기대 ${w(x.qc)}억 대비 <b>${pc(x.qop/x.qc-1)}</b>`:''}</div>`:'';
   const act=x.rv==='Y'&&x.aop!=null?`<div style="margin:6px 0"><b>${esc(x.aq||'')} 실적</b> 영업이익 ${w(x.aop)}억${x.ac?` · 시장 기대 ${w(x.ac)}억 대비 <b>${pc(x.aop/x.ac-1)}</b>`:''}</div>`:'';
   return `<div style="border-top:1px solid var(--line);padding:12px 0">
-  <div><b>${esc(x.d)} · ${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.b)}</a>`:esc(x.b)}</b>${x.a?` <span class="small mute">${esc(x.a)}</span>`:''} ${x.dir?`<span class="badge ${dc(x.dir)}">27E ${esc(x.dir)}</span>`:''}${x.gap!=null?` <span class="small mute">27E 영업이익 컨센서스 대비 ${pc(x.gap)}</span>`:''}${x.chk.length?' <span class="badge b-bot">확인필요</span>':''}${x.acc?` <span class="small mute">· 이 증권사 분기 적중 오차 ${nf(x.acc.err*100,1)}% (${x.acc.n}건)</span>`:''}</div>
+  <div><b>${esc(x.d)} · ${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.b)}</a>`:esc(x.b)}</b>${x.a?` <span class="small mute">${esc(x.a)}</span>`:''} ${x.dir?`<span class="badge ${dc(x.dir)}">27E ${esc(x.dir)}</span>`:''}${x.gap!=null?` <span class="small mute">27E 영업이익 컨센서스 대비 ${pc(x.gap)}</span>`:''}${x.chk.length?' <span class="badge b-bot">확인필요</span>':''}${x.m&&/lite/.test(x.m)?' <span class="badge b-mid">간이 판독 · 재확인 예정</span>':''}${x.acc?` <span class="small mute">· 이 증권사 분기 적중 오차 ${nf(x.acc.err*100,1)}% (${x.acc.n}건)</span>`:''}</div>
   ${tbl}${act}${q}
   ${x.rsn?`<div style="margin:6px 0"><b>왜 바뀌었나</b> · ${esc(x.rsn)}</div>`:''}
   ${x.asm&&x.asm.length?`<div style="margin:6px 0"><b>핵심 가정</b> · ${x.asm.map(esc).join(' · ')}</div>`:''}
   ${x.why?`<div style="margin:6px 0"><b>투자 논리</b> · ${esc(x.why)}</div>`:''}
   ${x.risk?`<div class="small mute" style="margin:6px 0">리스크 · ${esc(x.risk)}</div>`:''}</div>`};
  return `<h3>증권사 보고서 <span class="small mute" style="font-weight:400">최근 30일 ${s.n30}건 · 27E 상향 ${s.up} · 유지 ${s.flat} · 하향 ${s.down}${s.gap!=null?` · 27E 영업이익 컨센서스 대비 평균 ${pc(s.gap)}`:''}</span></h3>
- ${s.reps.map(card).join('')}
+ ${s.path&&s.path.length?`<div style="margin:10px 0 4px"><b>27E 영업이익 추정치 경로</b> <span class="small mute">(증권사별, 억원${s.c27?` · 지금 컨센서스 ${nf(s.c27,0)}억`:''})</span></div><div style="overflow-x:auto"><table><thead><tr><th class="l">증권사</th><th class="l">경로</th><th>처음→최근</th></tr></thead><tbody>${s.path.map(p=>`<tr><td class="l">${esc(p.b)}</td><td class="l">${p.pts.map(t=>`${t[0]?`<span class="small mute">${esc(t[0].slice(5))}</span> `:'<span class="small mute">이전</span> '}${nf(t[1],0)}`).join(' → ')}</td><td class="num">${p.r==null?'—':pc(p.r)}</td></tr>`).join('')}</tbody></table></div>`:''}${s.reps.map(card).join('')}
  <p class="small mute">텔레그램에 올라온 증권사 보고서를 제미나이가 읽어 정리한 내용입니다. 증권사 이름을 누르면 원문이 열립니다. 목표주가는 보지 않고 이익 추정치의 변화만 봅니다.</p>`}
 function loadRC(){fetch('research.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;RC=j;mergeRC();renderList();if(CUR)show(CUR)}).catch(()=>{})}
 function rcBox(r){const x=r.rc;if(!x||!x.grade)return x?`<h3>김경록 리서치센터</h3><p class="small mute">증권사 추정치 이력이나 밴드 자료가 부족해 등급을 매기지 않았습니다.${x.tper!=null?` 후행 PER ${nf(x.tper,1)}배(최근 2년 중 ${Math.round(x.tper_pct*100)}% 위치).`:''}</p>`:'';
