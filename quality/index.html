@@ -115,6 +115,15 @@ th.l,td.l{text-align:left}td{padding:7px 8px;border-bottom:1px solid var(--line)
 tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
 .pg{display:flex;gap:10px;align-items:center;margin-top:14px}
 </style>
+<section class="band" id="notes" style="padding-top:0">
+ <div class="wrap">
+  <h2>산업·시황 보고서 요약</h2>
+  <p class="mute small" style="margin:0 0 10px">텔레그램에 올라온 증권사 산업·시황 보고서를 제미나이가 읽어 요약했습니다. 증권사 이름을 누르면 원문이 열립니다.</p>
+  <div class="tabs" id="ntabs"><button data-k="" aria-selected="true">전체</button><button data-k="산업" aria-selected="false">산업</button><button data-k="시황" aria-selected="false">시황·전략</button></div>
+  <div id="nlist"><p class="mute small">불러오는 중…</p></div>
+  <div class="pg"><button id="nmore">더 보기</button></div>
+ </div>
+</section>
 <section class="band" id="lists" style="padding-top:0">
  <div class="wrap">
   <h2>종목 목록</h2>
@@ -383,7 +392,19 @@ function mergeRC(){if(!RC||!R.length)return;R.forEach(r=>{const x=RC.rows[r.code
  r.rc_grade=x.grade||null;r.rc_score=x.score??null;r.rc_basis=x.basis||null;r.rc_now=pb?x.pbr_now:x.fper;r.rc_pos=pb?x.pbr_pct:x.fper_pct;
  const B=pb?x.pbr_band:x.fper_band;r.rc_band=B?B.map(v=>nf(v,pb?2:1)).join(' · '):null;r.rc_r3=x.r3??null;r.rc_r1=x.r1??null;r.rc_tpos=x.tper_pct??null;r.rc_gap=x.fair_gap??null})}
 let REP=null;
-function loadREP(){fetch('reports.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REP=j;if(CUR)show(CUR)}).catch(()=>{})}
+function loadREP(){fetch('reports.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REP=j;renderNotes();if(CUR)show(CUR)}).catch(()=>{})}
+let NK='',NN=10;
+function renderNotes(){const el=document.getElementById('nlist');if(!el)return;const L=((REP&&REP.notes)||[]).filter(x=>!NK||x.k===NK);
+ if(!L.length){el.innerHTML='<p class="mute small">아직 요약된 보고서가 없습니다.</p>';document.getElementById('nmore').hidden=true;return}
+ el.innerHTML=L.slice(0,NN).map(x=>`<div style="border-top:1px solid var(--line);padding:12px 0">
+  <div><b>${esc(x.d)} · ${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.b)}</a>`:esc(x.b)}</b>${x.a?` <span class="small mute">${esc(x.a)}</span>`:''} <span class="badge b-mid">${esc(x.ind||(x.k==='시황'?'시황·전략':x.k))}</span></div>
+  ${x.t?`<div style="margin:6px 0;font-weight:700">${esc(x.t)}</div>`:''}
+  <div style="margin:6px 0">${esc(x.s)}</div>
+  ${x.st&&x.st.length?`<div class="small" style="margin:6px 0"><b>언급 종목</b> · ${x.st.map(esc).join(' · ')}</div>`:''}
+  ${x.risk?`<div class="small mute" style="margin:6px 0">리스크 · ${esc(x.risk)}</div>`:''}</div>`).join('');
+ document.getElementById('nmore').hidden=L.length<=NN}
+document.addEventListener('click',e=>{const b=e.target.closest('#ntabs button');if(b){NK=b.dataset.k;NN=10;document.querySelectorAll('#ntabs button').forEach(z=>z.setAttribute('aria-selected',z===b));renderNotes();return}
+ if(e.target.id==='nmore'){NN+=10;renderNotes()}});
 function repBox(s){const dc=d=>d==='상향'?'b-top':d==='하향'?'b-bot':'b-mid';const w=v=>v==null?'—':nf(v,0);
  const card=x=>{const ys=[...new Set(x.chg.map(t=>t.y))],ks=[...new Set(x.chg.map(t=>t.k))];
   const tbl=x.chg.length?`<div style="overflow-x:auto;margin:8px 0"><table><thead><tr><th>추정치 변경(억원)</th>${ys.map(y=>`<th>${esc(y)} 변경 전</th><th>${esc(y)} 변경 후</th><th>변화</th>`).join('')}</tr></thead><tbody>${ks.map(k=>`<tr><td>${esc(k)}</td>${ys.map(y=>{const t=x.chg.find(z=>z.k===k&&z.y===y);return t?`<td class="num">${w(t.b)}</td><td class="num"><b>${w(t.a)}</b></td><td class="num">${t.r==null?'—':pc(t.r)}</td>`:'<td></td><td></td><td></td>'}).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="small mute" style="margin:6px 0">보고서에 추정치 변경표가 없습니다. 27E 영업이익 ${w(x.o27)}억 · EPS ${w(x.e27)}원${x.o28!=null?` · 28E 영업이익 ${w(x.o28)}억`:''}</p>`;
