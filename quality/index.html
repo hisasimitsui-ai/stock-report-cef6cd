@@ -394,7 +394,7 @@ function show(code){const r=R.find(x=>x.code===code);if(!r)return;CUR=code;$('#s
    ${m('매출성장 TTM',pc(r.g_ttm),cls(r.g_ttm))}${m('최근분기 매출 YoY',pc(r.g_q),cls(r.g_q))}${m('매출 증가 분기 비율',r.pos_share==null?'—':Math.round(r.pos_share*100)+'%')}
    ${m('OPM TTM',pp(r.opm))}${m('분기 OPM 변동성',pp(r.opm_vol))}${m('ROE TTM',pp(r.roe))}
    ${m('ROE 1년 변화',r.d_roe==null?'—':(r.d_roe>0?'+':'')+(r.d_roe*100).toFixed(1)+'%p',cls(r.d_roe))}${m('PBR',nf(r.pbr))}${m('적정 PBR (ROE 기준)',nf(r.fair_pbr))}
-   ${m('적정 PBR 대비 여유',pc(r.pbr_disc,0),cls(r.pbr_disc))}${m('영업이익 / 시총',pp(r.ey))}${m('3개월 주가',pc(r.mom3),cls(r.mom3))}
+   ${(()=>{const v=r.fair_pbr!=null&&r.pbr>0?r.fair_pbr/r.pbr-1:null;return m('적정 PBR 대비 여유',pc(v,0),cls(v))})()}${m('영업이익 / 시총',pp(r.ey))}${m('3개월 주가',pc(r.mom3),cls(r.mom3))}
    ${r.per27!=null||r.roef!=null?m('26E PER',nf(r.per26,1))+m('27E PER',nf(r.per27,1))+m('적정 27E PER (성장 대비)',nf(r.per_fair,1))+m('27E PER 여유',pc(r.per_gap,0),cls(r.per_gap))+m('EPS 성장 26→27',pc(r.eps_g),cls(r.eps_g))+m('27E ROE',pp(r.roef))+m('적정 PBR (27E ROE)',nf(r.pbr_fair_f)):''}
    ${m('품질점수',nf(r.quality))}
   </div></details>
