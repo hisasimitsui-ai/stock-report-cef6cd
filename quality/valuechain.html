@@ -38,7 +38,8 @@ tr:last-child td{border-bottom:0}
 .vc{font-size:13px}
 .vc span{display:inline-block;background:#eef4ec;border-radius:6px;padding:1px 7px;margin:0 4px 3px 0;white-space:nowrap}
 .vc span b{color:var(--acc)}
-.it{font-size:13px;color:var(--mute);max-width:360px}
+.it{font-size:13px;color:var(--mute);max-width:320px}
+td.r small b{font-weight:700}
 .sc{display:inline-flex;align-items:center;gap:6px;font-weight:900}
 .sc i{display:inline-block;height:8px;border-radius:4px;background:var(--acc)}
 .g{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
@@ -66,7 +67,7 @@ tr:last-child td{border-bottom:0}
   <thead><tr><th>밸류체인</th><th>종목</th><th>하는 일</th><th class="r">점수</th><th class="r">현재가</th><th class="r">등락</th><th class="r">시가총액</th></tr></thead>
   <tbody id="tb"></tbody>
  </table></div>
- <p class="foot">밸류체인: 세종데이터 공급망 지도(사업보고서·공시·뉴스 기반). 점수: 우리 품질 점수(0~100, 높을수록 좋음). 증권사 추정치가 있는 종목은 앞으로의 이익 기준, 추정치가 없는 종목은 지난 실적 기준으로 매기며, 백테스트에서 두 점수 모두 상위 20%가 시장보다 4~5% 더 올라 같은 눈금으로 봐도 됩니다. 거래 적음: 하루 거래대금 10억 원 미만. 현재가·시가총액: 한국투자증권 API, 장중 10분마다 갱신. 투자 권유가 아닌 공부용 자료입니다.</p>
+ <p class="foot">밸류체인: 세종데이터 공급망 지도(사업보고서·공시·뉴스 기반). 점수: 우리 품질 점수(0~100, 높을수록 좋음). 점수 아래 "27E 이익"은 2027년 예상 이익이 2026년보다 얼마나 늘어나는지, "3개월 추정"은 증권사들이 27E 이익 추정치를 최근 3개월 동안 얼마나 올렸거나 내렸는지입니다. 증권사 추정치가 있는 종목은 앞으로의 이익 기준, 추정치가 없는 종목은 지난 실적 기준으로 매기며, 백테스트에서 두 점수 모두 상위 20%가 시장보다 4~5% 더 올라 같은 눈금으로 봐도 됩니다. 거래 적음: 하루 거래대금 10억 원 미만. 현재가·시가총액: 한국투자증권 API, 장중 10분마다 갱신. 투자 권유가 아닌 공부용 자료입니다.</p>
 </main>
 <script>
 {
@@ -75,6 +76,7 @@ const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const GC={'적극 선호':'g1','선호':'g2','중립':'g3','비선호':'g4','경계':'g5'};
 const MAPS=['전체','반도체','석유화학','철강','삼성 로봇','현대차 로봇'];
 let ROWS=[],LIVE={},tab='전체',meta={};
+const pc=v=>(v>0?'+':'')+(v*100).toFixed(0)+'%';
 const mc=v=>v==null?'—':v>=10000?(v/10000).toFixed(v>=100000?0:1)+'조':Math.round(v).toLocaleString()+'억';
 const get=u=>fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 function render(){
@@ -88,7 +90,7 @@ function render(){
   return `<tr><td class="vc">${vs.map(v=>`<span><b>${E(v[0])}</b> ${E(v[1])}</span>`).join('')}</td>
   <td class="nm"><b>${E(r.n)}</b><small>${E(r.c)}${r.mid?' · '+E(r.mid):''}</small></td>
   <td class="it">${vs.map(v=>E(v[2])).join('<br>')}</td>
-  <td class="r">${r.sc==null?'<span class="cnt">—</span>':`<span class="sc"><i style="width:${Math.round(r.sc*0.5)}px"></i>${r.sc}</span>${r.basis==='실적만'?'<br><small class="cnt">추정치 없음</small>':''}${r.lq!=null&&r.lq<10?'<br><small class="cnt">거래 적음</small>':''}`}</td>
+  <td class="r">${r.sc==null?'<span class="cnt">—</span>':`<span class="sc"><i style="width:${Math.round(r.sc*0.5)}px"></i>${r.sc}</span>${r.basis==='실적만'?'<br><small class="cnt">추정치 없음</small>':(r.eg!=null?`<br><small class="cnt">27E 이익 <b class="${r.eg>0?'up':'dn'}">${pc(r.eg)}</b>${r.rv!=null?` · 3개월 추정 <b class="${r.rv>0?'up':r.rv<0?'dn':''}">${pc(r.rv)}</b>`:''}</small>`:'')}${r.lq!=null&&r.lq<10?'<br><small class="cnt">거래 적음</small>':''}`}</td>
   <td class="r">${r.px==null?'<span class="cnt">—</span>':r.px.toLocaleString()}</td>
   <td class="r ${r.ch>0?'up':r.ch<0?'dn':''}">${r.ch==null?'<span class="cnt">—</span>':(r.ch>0?'+':'')+(r.ch*100).toFixed(2)+'%'}</td>
   <td class="r">${mc(r.mcl)}</td></tr>`}).join('');
@@ -103,7 +105,7 @@ async function boot(){
  d.rows.forEach(r=>D[r[ix('code')]]=r);
  const R=(rs&&rs.rows)||{};
  ROWS=vc.rows.map(x=>{const r=D[x.c],g=R[x.c]||{};return {...x,mid:r?r[ix('mid')]:'',basis:r?(String(r[ix('basis')]).startsWith('실적')?'실적만':'컨센서스'):'',
-  sc:r&&r[ix('t_pct')]!=null?Math.round(r[ix('t_pct')]*100):null,mc:r?r[ix('mcap')]:null,lq:r?r[ix('liq')]:null,g:g.grade||null,rs:g.score!=null?Math.round(g.score):''}});
+  sc:r&&r[ix('t_pct')]!=null?Math.round(r[ix('t_pct')]*100):null,mc:r?r[ix('mcap')]:null,lq:r?r[ix('liq')]:null,eg:r?r[ix('eps_g')]:null,rv:r?r[ix('rev3')]:null,g:g.grade||null,rs:g.score!=null?Math.round(g.score):''}});
  $('#tabs').innerHTML=MAPS.map(m=>`<button data-m="${m}" aria-pressed="${m===tab}">${m}</button>`).join(' ');
  render();live();setInterval(live,60000);
 }
