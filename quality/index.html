@@ -385,8 +385,9 @@ function show(code){const r=R.find(x=>x.code===code);if(!r)return;CUR=code;$('#s
    ${NS?'':why('성장',`매출 <b class="num ${cls(r.g_ttm)}">${pc(r.g_ttm)}</b> <span class="mute">최근 1년</span> · 최근 분기 <b class="num ${cls(r.g_q)}">${pc(r.g_q)}</b>`)}
    ${NS?'':why('지속성',`최근 4분기 중 <b class="num">${r.pos_share==null?'—':Math.round(r.pos_share*4)}분기</b> 매출 증가 · 이익률 흔들림 <b>${r.opm_vol==null?'—':r.opm_vol<.03?'작음':r.opm_vol<.08?'보통':'큼'}</b>`)}
    ${NS?'':why('수익성',`영업이익률 <b class="num">${pp(r.opm)}</b> · ROE <b class="num">${pp(r.roe)}</b>`)}
-   ${NS?'':why('가치',`PBR <b class="num">${nf(r.pbr)}</b> <span class="mute">← ROE로 보면 적정 ${nf(r.fair_pbr)}</span>`,gap(r.fair_pbr!=null&&r.pbr>0?r.fair_pbr/r.pbr-1:null))}
-   ${!NS&&r.per27!=null?why('미래',`PER 26E <b class="num">${nf(r.per26,1)}</b> → 27E <b class="num">${nf(r.per27,1)}</b> <span class="mute">← 이익 성장(${pc(r.eps_g)})으로 보면 적정 ${nf(r.per_fair,1)}</span>`,gap(r.per_gap)):''}
+   ${NS?'':why('가치',`PBR <b class="num">${nf(r.pbr)}</b> <span class="mute">← 지난 1년 ROE(${pp(r.roe)})로 보면 적정 ${nf(r.fair_pbr)}</span>`,gap(r.fair_pbr!=null&&r.pbr>0?r.fair_pbr/r.pbr-1:null))}
+   ${!NS&&r.per27!=null?why('미래 PER',`PER 26E <b class="num">${nf(r.per26,1)}</b> → 27E <b class="num">${nf(r.per27,1)}</b> <span class="mute">← 이익 성장(${pc(r.eps_g)})으로 보면 적정 ${nf(r.per_fair,1)}</span>`,gap(r.per_gap)):''}
+   ${!NS&&r.pbr_fair_f!=null&&r.roef!=null&&r.pbr>0?why('미래 PBR',`PBR <b class="num">${nf(r.pbr)}</b> <span class="mute">← 27E ROE(${pp(r.roef)})로 보면 적정 ${nf(r.pbr_fair_f)}</span>`,gap(r.pbr_fair_f/r.pbr-1)):''}
   </div>
   ${live()&&r.cur!=null?`<p class="small mute" style="margin:10px 0 0">PER·PBR·시가총액·PER 여유는 현재가로 다시 계산했고, 점수·순위는 ${esc(M.asof)} 종가 기준입니다.</p>`:''}
   <p class="small mute" style="margin:12px 0 0">시가총액 ${r.mcap==null?'—':r.mcap>=1e4?(r.mcap/1e4).toLocaleString(undefined,{maximumFractionDigits:1})+'조':Math.round(r.mcap).toLocaleString()+'억'} · 하루 거래대금 ${r.liq==null?'—':Math.round(r.liq).toLocaleString()+'억'} · 3개월 주가 <span class="${cls(r.mom3)}">${pc(r.mom3)}</span></p>
