@@ -52,21 +52,21 @@ tr:last-child td{border-bottom:0}
 <nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html">종목</a><a href="valuechain.html" class="on">밸류체인</a><a href="board.html">업종 게시판</a><a href="feedback.html">업종·품질 피드백</a></div></nav>
 <header class="top"><div class="wrap">
  <h1>밸류체인 종목 점수판</h1>
- <p>산업 밸류체인 공부 노트(반도체·석유화학·철강·삼성 로봇·현대차 로봇)에 나온 상장 종목 전부를, 밸류체인 위치와 우리 품질 게시판 종합 점수로 정리했습니다.</p>
+ <p>산업 밸류체인 공부 노트(반도체·석유화학·철강·삼성 로봇·현대차 로봇)에 나온 상장 종목 전부를 밸류체인 위치, 우리 점수 하나, 실시간 주가·시가총액으로 정리했습니다.</p>
  <div class="stamp" id="stamp">불러오는 중…</div>
 </div></header>
 <main class="wrap">
  <div class="ctl">
   <span id="tabs"></span>
   <input id="q" type="search" placeholder="종목·하는 일 검색" aria-label="검색">
-  <select id="sort" aria-label="정렬"><option value="sc">종합 점수 높은 순</option><option value="mc">시가총액 큰 순</option><option value="ch">오늘 등락 큰 순</option><option value="vc">밸류체인 순</option></select>
+  <select id="sort" aria-label="정렬"><option value="sc">점수 높은 순</option><option value="mc">시가총액 큰 순</option><option value="ch">오늘 등락 큰 순</option><option value="vc">밸류체인 순</option></select>
   <span class="cnt" id="cnt"></span>
  </div>
  <div class="tbl"><table>
-  <thead><tr><th>밸류체인</th><th>종목</th><th>하는 일</th><th class="r">종합 점수</th><th>리서치 등급</th><th class="r">현재가</th><th class="r">등락</th><th class="r">시가총액</th></tr></thead>
+  <thead><tr><th>밸류체인</th><th>종목</th><th>하는 일</th><th class="r">점수</th><th class="r">현재가</th><th class="r">등락</th><th class="r">시가총액</th></tr></thead>
   <tbody id="tb"></tbody>
  </table></div>
- <p class="foot">밸류체인: 세종데이터 공급망 지도(사업보고서·공시·뉴스 기반). 종합 점수: 품질 게시판 종합점수의 그룹 내 백분위(0~100, 컨센서스 종목과 "실적만" 종목은 각자 그룹 기준). 리서치 등급: 김경록 리서치센터. 현재가: 한국투자증권 API, 장중 10분마다 갱신(거래대금 10억 원 이상 종목만, 나머지는 전일 종가 기준 시가총액만 표시). 투자 권유가 아닌 공부용 자료입니다.</p>
+ <p class="foot">밸류체인: 세종데이터 공급망 지도(사업보고서·공시·뉴스 기반). 점수: 우리 품질 점수(0~100, 높을수록 좋음). 증권사 추정치가 있는 종목은 앞으로의 이익 기준, 추정치가 없는 종목은 지난 실적 기준으로 매기며, 백테스트에서 두 점수 모두 상위 20%가 시장보다 4~5% 더 올라 같은 눈금으로 봐도 됩니다. 거래 적음: 하루 거래대금 10억 원 미만. 현재가·시가총액: 한국투자증권 API, 장중 10분마다 갱신. 투자 권유가 아닌 공부용 자료입니다.</p>
 </main>
 <script>
 {
@@ -88,8 +88,7 @@ function render(){
   return `<tr><td class="vc">${vs.map(v=>`<span><b>${E(v[0])}</b> ${E(v[1])}</span>`).join('')}</td>
   <td class="nm"><b>${E(r.n)}</b><small>${E(r.c)}${r.mid?' · '+E(r.mid):''}</small></td>
   <td class="it">${vs.map(v=>E(v[2])).join('<br>')}</td>
-  <td class="r">${r.sc==null?'<span class="cnt">—</span>':`<span class="sc"><i style="width:${Math.round(r.sc*0.5)}px"></i>${r.sc}</span>${r.basis==='실적만'?'<br><small class="cnt">실적만</small>':''}`}</td>
-  <td>${r.g?`<span class="g ${GC[r.g]||'g3'}">${E(r.g)} ${r.rs}</span>`:'<span class="cnt">—</span>'}</td>
+  <td class="r">${r.sc==null?'<span class="cnt">—</span>':`<span class="sc"><i style="width:${Math.round(r.sc*0.5)}px"></i>${r.sc}</span>${r.basis==='실적만'?'<br><small class="cnt">추정치 없음</small>':''}${r.lq!=null&&r.lq<10?'<br><small class="cnt">거래 적음</small>':''}`}</td>
   <td class="r">${r.px==null?'<span class="cnt">—</span>':r.px.toLocaleString()}</td>
   <td class="r ${r.ch>0?'up':r.ch<0?'dn':''}">${r.ch==null?'<span class="cnt">—</span>':(r.ch>0?'+':'')+(r.ch*100).toFixed(2)+'%'}</td>
   <td class="r">${mc(r.mcl)}</td></tr>`}).join('');
@@ -104,7 +103,7 @@ async function boot(){
  d.rows.forEach(r=>D[r[ix('code')]]=r);
  const R=(rs&&rs.rows)||{};
  ROWS=vc.rows.map(x=>{const r=D[x.c],g=R[x.c]||{};return {...x,mid:r?r[ix('mid')]:'',basis:r?(String(r[ix('basis')]).startsWith('실적')?'실적만':'컨센서스'):'',
-  sc:r&&r[ix('t_pct')]!=null?Math.round(r[ix('t_pct')]*100):null,mc:r?r[ix('mcap')]:null,g:g.grade||null,rs:g.score!=null?Math.round(g.score):''}});
+  sc:r&&r[ix('t_pct')]!=null?Math.round(r[ix('t_pct')]*100):null,mc:r?r[ix('mcap')]:null,lq:r?r[ix('liq')]:null,g:g.grade||null,rs:g.score!=null?Math.round(g.score):''}});
  $('#tabs').innerHTML=MAPS.map(m=>`<button data-m="${m}" aria-pressed="${m===tab}">${m}</button>`).join(' ');
  render();live();setInterval(live,60000);
 }
