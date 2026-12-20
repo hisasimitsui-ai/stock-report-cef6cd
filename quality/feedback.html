@@ -35,16 +35,24 @@ th.l,td.l{text-align:left}.scroll{overflow-x:auto}
 svg text{font-family:"Space Grotesk",sans-serif;font-size:11px;fill:var(--mute)}
 .leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;margin-top:6px}.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
 </style>
-</head>
-<body>
-<nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html#stock">종목</a><a href="index.html#find">종목 찾기</a><a href="index.html#feed">리서치 피드</a><a href="index.html#method">만든 방법</a><a href="valuechain.html">밸류체인</a><a href="board.html">업종 게시판</a><a href="feedback.html" class="on">피드백</a></div></nav>
 <style>
 #cat{position:sticky;top:0;z-index:50;background:var(--bg,#fff);border-bottom:1px solid var(--line,#e3e5ea);box-shadow:0 2px 10px rgba(0,0,0,.04)}
-#cat .catin{max-width:1240px;margin:0 auto;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
-#cat .catin::-webkit-scrollbar{display:none}
-#cat a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;font-size:15px;border-radius:99px;font-weight:700;color:var(--ink,#111);text-decoration:none;border:1px solid var(--line,#e3e5ea);background:var(--card,#f5f6f8)}
-#cat a:hover{border-color:var(--ink,#111)}
-#cat a.on{background:var(--ink,#111);color:var(--bg,#fff);border-color:var(--ink,#111)}
+#cat .catin,#cat .subin{max-width:1240px;margin:0 auto;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+#cat .catin::-webkit-scrollbar,#cat .subin::-webkit-scrollbar{display:none}
+#cat .catin>a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;font-size:14px;border-radius:99px;font-weight:700;color:var(--ink,#111);text-decoration:none;border:1px solid var(--line,#e3e5ea);background:var(--card,#f4f5f7)}
+#cat .catin>a:hover{border-color:var(--ink,#111)}
+#cat .catin>a.on{background:var(--ink,#111);color:var(--bg,#fff);border-color:var(--ink,#111)}
+#cat .subin{padding-top:0;gap:18px}#cat .subin[hidden]{display:none}
+#cat .subin a{flex:none;font-size:14px;color:var(--mute,#666);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
+#cat .subin a.on{color:var(--ink,#111);font-weight:700;border-bottom-color:var(--ink,#111)}
+#cat .gs{flex:none;margin-left:auto;position:relative}
+#cat .gs input{font:inherit;font-size:15px;min-height:44px;width:min(240px,60vw);padding:0 14px;border:1.5px solid var(--ink,#111);border-radius:99px;background:var(--bg,#fff);color:var(--ink,#111)}
+html{scroll-padding-top:110px}
+</style>
+</head>
+<body>
+<nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html#home" data-k="home">개요</a><a href="board.html" data-k="flow" class="on">업종 흐름</a><a href="index.html#find" data-k="find">종목 찾기</a><a href="index.html#stock" data-k="stock">종목 분석</a><a href="index.html#feed" data-k="feed">리서치</a><form class="gs" action="index.html" onsubmit="event.preventDefault();var v=this.q.value.trim();if(v)location.href='index.html#q='+encodeURIComponent(v)"><input name="q" type="search" placeholder="종목 검색 (이름·코드)" aria-label="종목 검색"></form></div><div class="subin" data-g="flow"><a href="board.html" data-s="board">업종 게시판 (실시간)</a><a href="feedback.html" data-s="fb" class="on">품질점수 흐름</a></div><div class="subin" data-g="find" hidden><a href="index.html#find" data-s="ind">업종에서 찾기</a><a href="valuechain.html" data-s="vc">밸류체인에서 찾기</a></div></nav>
+<style>
 </style>
 
 <header class="band hero"><div class="wrap">
