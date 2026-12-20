@@ -26,21 +26,24 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+#cat{position:sticky;top:0;z-index:50;background:var(--bg,#fff);border-bottom:1px solid var(--line,#e3e5ea);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+#cat .catin,#cat .subin{max-width:1240px;margin:0 auto;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+#cat .catin::-webkit-scrollbar,#cat .subin::-webkit-scrollbar{display:none}
+#cat .catin>a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;font-size:14px;border-radius:99px;font-weight:700;color:var(--ink,#111);text-decoration:none;border:1px solid var(--line,#e3e5ea);background:var(--card,#f4f5f7)}
+#cat .catin>a:hover{border-color:var(--ink,#111)}
+#cat .catin>a.on{background:var(--ink,#111);color:var(--bg,#fff);border-color:var(--ink,#111)}
+#cat .subin{padding-top:0;gap:18px}#cat .subin[hidden]{display:none}
+#cat .subin a{flex:none;font-size:14px;color:var(--mute,#666);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
+#cat .subin a.on{color:var(--ink,#111);font-weight:700;border-bottom-color:var(--ink,#111)}
+#cat .gs{flex:none;margin-left:auto;position:relative}
+#cat .gs input{font:inherit;font-size:15px;min-height:44px;width:min(240px,60vw);padding:0 14px;border:1.5px solid var(--ink,#111);border-radius:99px;background:var(--bg,#fff);color:var(--ink,#111)}
+html{scroll-padding-top:110px}
+</style>
 </head>
 <body>
-<nav id="cat" aria-label="페이지">
- <div class="catin">
-  <a href="#stock" data-v="stock" class="on">종목</a><a href="#find" data-v="find">종목 찾기</a><a href="#feed" data-v="feed">리서치 피드</a><a href="#method" data-v="method">만든 방법</a><a href="valuechain.html">밸류체인</a><a href="board.html">업종 게시판</a><a href="feedback.html">피드백</a>
- </div>
-</nav>
+<nav id="cat" aria-label="페이지"><div class="catin"><a href="#home" data-k="home" class="on">개요</a><a href="board.html" data-k="flow">업종 흐름</a><a href="#find" data-k="find">종목 찾기</a><a href="#stock" data-k="stock">종목 분석</a><a href="#feed" data-k="feed">리서치</a><div class="gs sbox"><input id="q" type="search" placeholder="종목 검색 (이름·코드)" autocomplete="off" aria-label="종목 검색"><div class="sug" id="sug" role="listbox"></div></div></div><div class="subin" data-g="flow" hidden><a href="board.html" data-s="board">업종 게시판 (실시간)</a><a href="feedback.html" data-s="fb">품질점수 흐름</a></div><div class="subin" data-g="find" hidden><a href="#find" data-s="ind">업종에서 찾기</a><a href="valuechain.html" data-s="vc">밸류체인에서 찾기</a></div></nav>
 <style>
-#cat{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
-#cat .catin{max-width:1240px;margin:0 auto;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
-#cat .catin::-webkit-scrollbar{display:none}
-#cat a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;font-size:15px;border-radius:99px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card)}
-#cat a:hover{border-color:var(--ink)}
-#cat a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-html{scroll-padding-top:70px}
 .view[hidden]{display:none!important}
 </style>
 
@@ -64,10 +67,9 @@ html{scroll-padding-top:70px}
 
 
 <style>
-.sbox{position:relative;max-width:560px}
-.sbox input{width:100%;font:inherit;font-size:17px;padding:13px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sbox{position:relative}
 .sbox input:focus{outline:3px solid var(--mint);outline-offset:1px}
-.sug{position:absolute;z-index:5;left:0;right:0;top:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;display:none}
+.sug{position:fixed;z-index:60;width:min(340px,92vw);margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;display:none}
 .sug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;padding:10px 14px;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer}
 .sug button:hover,.sug button:focus{background:var(--card);outline:none}
 .card{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;background:var(--card);border-radius:12px;padding:clamp(18px,3vw,32px)}
@@ -95,9 +97,8 @@ html{scroll-padding-top:70px}
 <div class="view" id="v-stock">
 <section class="band" id="search">
  <div class="wrap">
-  <h2>종목 검색</h2>
-  <p class="mute" style="margin:0 0 16px">종목명 일부나 6자리 코드를 입력하세요. <span class="small">좋은 주식 품질점수 · <span id="asof">—</span> 종가 기준<span id="livetag"></span></span></p>
-  <div class="sbox"><input id="q" type="search" placeholder="예: 삼성전자, 현대, 000660" autocomplete="off" aria-label="종목 검색"><div class="sug" id="sug" role="listbox"></div></div>
+  <h2>종목 분석</h2>
+  <p class="mute" style="margin:0 0 6px">다른 종목은 맨 위 오른쪽 검색칸에 이름이나 6자리 코드를 넣으세요. <span class="small">품질점수 <span id="asof">—</span> 종가 기준<span id="livetag"></span></span></p>
   <div id="card"><p class="mute" id="loading" style="margin-top:20px">데이터 불러오는 중…</p></div>
   <div id="detail"></div>
  </div>
@@ -146,9 +147,9 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
 <div class="view" id="v-find" hidden>
 <section class="band" id="ind">
  <div class="wrap">
-  <h2>① 업종 고르기 — 업종별 상위 20% 분포</h2>
-  <p class="mute" style="margin:0 0 14px">거래대금 10억 이상·금융 제외. 업종(중분류) 줄을 누르면 아래 ② 목록이 그 업종 종목으로 바뀝니다. 종목 이름을 누르면 바로 상세가 열립니다.</p>
-  <div class="scroll"><table class="stack" id="itbl" style="cursor:pointer"><thead><tr><th class="l">산업(대)</th><th class="l">산업(중)</th><th>종목</th><th>상위20%</th><th>평균 점수</th><th class="l">상위 20% 종목</th></tr></thead><tbody></tbody></table></div>
+  <h2>① 업종 고르기 — 27E 이익 성장 순</h2>
+  <p class="mute" style="margin:0 0 14px;max-width:60em">업종 이익이 얼마나 늘어날지로 줄을 세웠습니다. <b>27E 이익 성장</b> = 업종 안 컨센서스 종목들의 27E 순이익 합 ÷ 26E 순이익 합 − 1 (시가총액 ÷ PER로 계산), <b>추정치 1개월</b> = 그 종목들의 27E EPS 컨센서스 1개월 변화를 시가총액으로 가중 평균. 컨센서스 종목이 2개 미만인 업종은 성장률을 내지 않고 아래로 보냅니다. 거래대금 10억 이상·금융 제외. 줄을 누르면 아래 ② 목록이 그 업종 종목으로 바뀌고, 제목 칸을 누르면 그 기준으로 다시 정렬됩니다.</p>
+  <div class="scroll"><table class="stack" id="itbl" style="cursor:pointer"><thead><tr><th class="l" data-ik="b">산업(대)</th><th class="l" data-ik="m">업종</th><th data-ik="n">종목</th><th data-ik="g">27E 이익 성장</th><th data-ik="r1">추정치 1개월</th><th data-ik="t">상위20%</th><th data-ik="avg">평균 점수</th><th class="l">상위 20% 종목</th></tr></thead><tbody></tbody></table></div>
  </div>
 </section>
 <section class="band" id="lists" style="background:var(--card)">
@@ -186,8 +187,29 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
 .ictr{position:relative;height:12px}.ictr i{position:absolute;top:0;bottom:0;border-radius:2px}.ictr:after{content:"";position:absolute;left:25%;top:-3px;bottom:-3px;border-left:1px solid var(--mute)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.two div{background:var(--card);border-radius:8px;padding:12px}
 .two b{display:block;font-size:22px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.steps a{display:block;padding:16px 18px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.steps a:hover{border-color:var(--ink)}.steps b{display:block;font-size:17px;margin-bottom:4px}.steps span{font-size:13.5px;color:var(--mute)}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.today>div{background:var(--card);border-radius:12px;padding:16px 18px}.today h3{margin:0 0 8px;font-size:16px}
+.howto>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:17px}
+.howto .band{padding-left:0;padding-right:0}
 </style>
-<div class="view" id="v-method" hidden>
+<div class="view" id="v-home" hidden>
+<section class="band" id="home">
+ <div class="wrap">
+  <div class="small mute">좋은 주식 품질점수 · 개요</div>
+  <h1 style="font-size:clamp(28px,4vw,44px);margin:8px 0 10px">이익이 좋아지는 업종에서, 아직 싼 종목을 찾는다</h1>
+  <p style="max-width:46em;margin:0 0 22px">한국 시장은 업종 쏠림이 심하고, 쏠림은 업종 이익 성장이 만든다는 생각으로 만든 도구입니다. 순서대로 보면 됩니다.</p>
+  <div class="steps">
+   <a href="board.html"><b>① 업종 흐름</b><span>오늘 어느 업종이 오르고 빠지는지 (실시간 업종 게시판, 품질점수 흐름)</span></a>
+   <a href="#find"><b>② 종목 찾기</b><span>27E 이익 성장이 큰 업종을 고르고 → 그 안에서 점수 좋은 종목 (밸류체인으로도 찾기)</span></a>
+   <a href="#stock"><b>③ 종목 분석</b><span>한 종목의 점수, 추정치 경로, 증권사 보고서, 관련 산업 보고서</span></a>
+   <a href="#feed"><b>④ 리서치</b><span>추정치가 바뀐 종목(전 종목), 산업·시황 보고서 요약</span></a>
+  </div>
+  <h2 style="margin:34px 0 10px">오늘 요약</h2>
+  <div id="today" class="today"><p class="small mute">불러오는 중…</p></div>
+  <details class="howto" id="howtoD" style="margin-top:34px"><summary><b>점수는 어떻게 만들었나 · 백테스트와 검증</b> <span class="small mute">(누르면 펼쳐짐)</span></summary>
 <header class="band hero">
  <div class="wrap hgrid">
   <div>
@@ -238,6 +260,9 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
   </div>
  </div>
 </section>
+  </details>
+ </div>
+</section>
 </div>
 
 <script>
@@ -255,10 +280,14 @@ const qlab=r=>r.q_pct==null?'':r.q_pct>=.8?'우량':r.q_pct<.2?'취약':'보통'
 const badge=t=>t?`<span class="badge ${/상위|우량|덜/.test(t)?'b-top':/하위|취약|앞서/.test(t)?'b-bot':'b-mid'}">${esc(t)}</span>`:'';
 const liq=r=>r.liq!=null&&r.liq>=10&&r.big!=='금융';
 let R=[],M={},tab='top',page=0,sortK='total',sortD=-1,LV=null,CUR=null,CH=null;
-const VIEWS=['stock','find','feed','method'];
-function setView(v){if(!VIEWS.includes(v))v='stock';VIEWS.forEach(k=>{const el=document.getElementById('v-'+k);if(el)el.hidden=k!==v});
- document.querySelectorAll('#cat a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));}
-function route(){const h=location.hash.slice(1);if(/^c=/.test(h)||!h)return setView('stock');setView(h);window.scrollTo(0,0)}
+const VIEWS=['home','find','stock','feed'];
+function setView(v){if(!VIEWS.includes(v))v='home';VIEWS.forEach(k=>{const el=document.getElementById('v-'+k);if(el)el.hidden=k!==v});
+ document.querySelectorAll('#cat .catin>a[data-k]').forEach(a=>a.classList.toggle('on',a.dataset.k===v));
+ document.querySelectorAll('#cat .subin').forEach(d=>d.hidden=d.dataset.g!==v);document.querySelectorAll('#cat .subin a[data-s="ind"]').forEach(a=>a.classList.add('on'))}
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+ if(/^q=/.test(h)){setView('stock');const L=find(h.slice(2));if(L[0]){history.replaceState(null,'','#c='+L[0].code);show(L[0].code)}window.scrollTo(0,0);return}
+ if(/^c=/.test(h))return setView('stock');if(h==='method'){setView('home');$('#howtoD').open=true;return}
+ setView(h||'home');window.scrollTo(0,0)}
 const live=()=>LV&&LV.date>M.asof;
 function applyLive(){R.forEach(r=>{if(!r._o)r._o={per26:r.per26,per27:r.per27,pbr:r.pbr,mcap:r.mcap,per_gap:r.per_gap};Object.assign(r,r._o);r.cur=null;r.chg=null;
  const x=LV&&LV.px[r.code];if(!x)return;r.cur=x[0];r.chg=live()?x[1]:null;const k=live()&&x[1]!=null?1+x[1]:1;
@@ -381,8 +410,9 @@ function find(s){s=s.trim();if(!s)return[];const sl=s.toLowerCase();
  const ex=R.filter(r=>r.code===s||r.name===s);const pt=R.filter(r=>!ex.includes(r)&&(r.name.toLowerCase().includes(sl)||r.code.startsWith(s)));return ex.concat(pt).slice(0,8)}
 function showSug(){const L=find($('#q').value),b=$('#sug');
  if(!L.length){b.style.display='none';return}
+ const rc=$('#q').getBoundingClientRect();b.style.top=(rc.bottom+4)+'px';b.style.left=Math.max(8,Math.min(rc.left,innerWidth-Math.min(340,innerWidth*.92)-8))+'px';
  b.innerHTML=L.map(r=>`<button data-c="${esc(r.code)}"><span>${esc(r.name)} <span class="mute small">${esc(r.code)} · ${esc(r.mid||'')}</span></span>${badge(tlab(r))}</button>`).join('');b.style.display='block'}
-function show(code){const r=R.find(x=>x.code===code);if(!r)return;CUR=code;$('#sug').style.display='none';$('#q').value=r.name;
+function show(code){const r=R.find(x=>x.code===code);if(!r)return;CUR=code;$('#sug').style.display='none';if(document.activeElement!==$('#q'))$('#q').value='';
  const peers=R.filter(x=>x.mid===r.mid&&x.total!=null).sort((a,b)=>b.total-a.total);const pr=peers.findIndex(x=>x.code===r.code)+1;
  const pil=[['성장','z_성장'],['지속성','z_지속성'],['수익성','z_수익성'],['가치','z_가치'],['미래','fwd']].filter(([n,k])=>k!=='fwd'||r.fwd!=null).map(([n,k])=>{const v=r[k];
   const w=v==null?0:Math.min(Math.abs(v),3)/3*50,l=v==null?50:v>=0?50:50-w;
@@ -430,8 +460,8 @@ function show(code){const r=R.find(x=>x.code===code);if(!r)return;CUR=code;$('#s
  detail(r);
 }
 $('#q').addEventListener('input',showSug);
-$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const L=find(e.target.value);if(L[0]){history.replaceState(null,'','#c='+L[0].code);show(L[0].code)}}if(e.key==='Escape')$('#sug').style.display='none'});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){e.preventDefault();setView('stock');history.replaceState(null,'','#c='+b.dataset.c);show(b.dataset.c);$('#search').scrollIntoView({behavior:'smooth'})}else if(!e.target.closest('.sbox'))$('#sug').style.display='none'});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const L=find(e.target.value);if(L[0]){setView('stock');history.replaceState(null,'','#c='+L[0].code);show(L[0].code);window.scrollTo(0,0)}}if(e.key==='Escape')$('#sug').style.display='none'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){e.preventDefault();setView('stock');history.replaceState(null,'','#c='+b.dataset.c);show(b.dataset.c);window.scrollTo({top:0,behavior:'smooth'})}else if(!e.target.closest('.sbox'))$('#sug').style.display='none'});
 // list
 const COLS=[['name','종목명','l'],['chg','오늘'],['mid','산업(중)','l'],['basis','기준','l'],['total','종합'],['past','과거'],['fwd','미래'],['quality','품질'],['z_성장','성장'],['z_지속성','지속'],['z_수익성','수익'],['z_가치','가치'],['opm','OPM'],['roe','ROE'],['pbr','PBR'],['per26','26E PER'],['per27','27E PER'],['per_gap','PER 여유'],['mom3','3개월'],['reflect','반영도','l']];
 const COLS_FV=[['name','종목명','l'],['chg','오늘'],['mid','산업(중)','l'],['per26','26E PER'],['per27','27E PER'],['per_fair','적정 PER'],['per_gap','PER 여유'],['eps_g','EPS 성장 26→27'],['pbr','PBR'],['pbr_fair_f','적정 PBR'],['eps_path','27E EPS 경로 (6개월 전→3개월 전→최근)','l'],['eps_dir','추정치','l'],['mom3','3개월'],['cyc','주의','l'],['reflect','반영도','l']];
@@ -441,12 +471,27 @@ const RCG=g=>g?`<span class="badge ${/선호/.test(g)&&!/비선호/.test(g)?'b-t
 function mergeRC(){if(!RC||!R.length)return;R.forEach(r=>{const x=RC.rows[r.code];r.rc=x||null;if(!x)return;const pb=x.basis==='PBR 밴드';
  r.rc_grade=x.grade||null;r.rc_score=x.score??null;r.rc_basis=x.basis||null;r.rc_now=pb?x.pbr_now:x.fper;r.rc_pos=pb?x.pbr_pct:x.fper_pct;
  const B=pb?x.pbr_band:x.fper_band;r.rc_band=B?B.map(v=>nf(v,pb?2:1)).join(' · '):null;r.rc_r3=x.r3??null;r.rc_r1=x.r1??null;r.rc_tpos=x.tper_pct??null;r.rc_gap=x.fair_gap??null})}
-let REP=null;
+let REP=null,BD=null;
+function loadBoard(){fetch('board.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(j){BD=j;todayBox()}}).catch(()=>{})}
+function todayBox(){const el=document.getElementById('today');if(!el||!BD)return;const m=BD.mkt||{},mt=BD.meta||{};
+ const lead=((BD.lead&&BD.lead.top)||[]).slice(0,5),RW={};(BD.rows||[]).forEach(x=>RW[x.mid]=x);
+ const rr=(BD.rows||[]).filter(x=>x.n>=3&&x.live!=null).sort((a,b)=>b.live-a.live);
+ let est='<p class="small mute">불러오는 중…</p>';
+ if(CH){const L=Object.entries(CH.rows).map(([c,x])=>{const r=rinfo(c),o=x.op27;return o&&o.w1!=null&&r.mcap>=1e4?{c,nm:r.name,v:o.w1,d:o.w1d}:null}).filter(o=>o&&Math.abs(o.v)>=.0005);
+  const up=[...L].sort((a,b)=>b.v-a.v).slice(0,5),dn=[...L].sort((a,b)=>a.v-b.v).slice(0,5),f=o=>`<a href="#stock" data-c="${esc(o.c)}" style="color:inherit">${esc(o.nm)}</a> <span class="num ${cls(o.v)}">${pc(o.v)}</span>`;
+  est=`<div class="small" style="margin:4px 0"><b>상향</b> · ${up.map(f).join(' · ')||'없음'}</div><div class="small" style="margin:4px 0"><b>하향</b> · ${dn.map(f).join(' · ')||'없음'}</div><p class="small mute" style="margin:8px 0 0">시가총액 1조 이상, 27E 영업이익 컨센서스 ${L[0]?dd(L[0].d)+' 대비':''} · <a href="#feed">전체 보기 →</a></p>`}
+ el.innerHTML=`<div><h3>시장 <span class="small mute" style="font-weight:400">${esc(mt.updated||'')} ${esc(mt.status||'')}</span></h3>
+  <div class="num" style="font-size:20px;font-weight:700">코스피 <span class="${cls(m.kospi)}">${pc(m.kospi,2)}</span> · 코스닥 <span class="${cls(m.kosdaq)}">${pc(m.kosdaq,2)}</span></div>
+  <div class="small" style="margin:8px 0 0">강한 업종 · ${rr.slice(0,3).map(x=>`${esc(x.mid)} <span class="up">${pc(x.live)}</span>`).join(' · ')}</div>
+  <div class="small" style="margin:4px 0 0">약한 업종 · ${rr.slice(-3).reverse().map(x=>`${esc(x.mid)} <span class="dn">${pc(x.live)}</span>`).join(' · ')}</div>
+  <p class="small mute" style="margin:8px 0 0"><a href="board.html">업종 게시판 →</a></p></div>
+ <div><h3>주도 업종 <span class="small mute" style="font-weight:400">업종 게시판 기준</span></h3>${lead.map(x=>`<div class="small" style="margin:3px 0"><b>${esc(x.mid)}</b>${RW[x.mid]&&RW[x.mid].live!=null?` <span class="${cls(RW[x.mid].live)}">오늘 ${pc(RW[x.mid].live)}</span>`:''}</div>`).join('')||'<p class="small mute">없음</p>'}</div>
+ <div><h3>이번 주 추정치가 바뀐 큰 종목</h3>${est}</div>`}
 function loadREP(){fetch('reports.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REP=j;renderNotes();renderChg();if(CUR)show(CUR)}).catch(()=>{})}
 let CK='',CP='w1',CI='op',CN=50;
 function loadCH(){fetch('cns_chg.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CH=j;
  const bs=[...new Set(R.map(r=>r.big).filter(Boolean))].sort();if($('#cbig').options.length<2)bs.forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;$('#cbig').appendChild(o)});
- renderChg();if(CUR)show(CUR)}).catch(()=>{})}
+ renderChg();industry();todayBox();if(CUR)show(CUR)}).catch(()=>{})}
 const RN={};const rinfo=c=>RN[c]||(RN[c]=R.find(r=>r.code===c)||{});
 const dd=d=>d?d.slice(5).replace('-','/'):'';
 function evid(code){const s=REP&&REP.stocks&&REP.stocks[code];if(!s)return'';const cut=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
@@ -483,10 +528,14 @@ function estBox(code){const x=CH&&CH.rows[code];if(!x)return CH?'<h3>27E·28E �
  <div style="overflow-x:auto"><table><thead><tr><th class="l"></th><th>지금</th><th>1주 변화</th><th>1개월 변화</th><th class="l">경로 (3개월 전 → 1개월 전 → 1주 전 → 지금)</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="small mute" style="margin:6px 0 0">구간마다 ±0.5% 안이면 유지, 넘으면 상향·하향. 영업이익 컨센서스는 ${esc(CH.meta.op_start||'')}부터 날마다 기록해 그 전 구간은 비어 있고, EPS는 2026년 1월부터 월말 기록이 있습니다. 기록이 없는 구간은 건너뜁니다.</p>`}
 // 종목 상세: 관련 산업 보고서
-function relBox(r){const N=(REP&&REP.notes)||[];if(!REP)return'';const tk=[...new Set([...(r.mid||'').split(/[_\s·/]+/),r.big||''])].filter(t=>t&&t.length>=2&&!/^(기타|서비스|제조)$/.test(t));
- const L=N.filter(x=>x.k==='산업'&&(((x.st||[]).some(n=>n&&(n===r.name||n.includes(r.name))))||tk.some(t=>(x.ind||'').includes(t)||(x.t||'').includes(t))||(x.ind&&x.ind.length>=2&&(r.mid||'').includes(x.ind)))).slice(0,6);
- return `<h3>관련 산업 보고서 <span class="small mute" style="font-weight:400">텔레그램 산업 보고서 중 이 종목이나 업종(${esc(r.mid||r.big||'')})을 다룬 것</span></h3>${L.length?L.map(x=>`<div style="border-top:1px solid var(--line);padding:10px 0">
-  <div><b>${esc(x.d)} · ${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.b)}</a>`:esc(x.b)}</b> <span class="badge b-mid">${esc(x.ind||'산업')}</span>${(x.st||[]).includes(r.name)?' <span class="badge b-top">이 종목 언급</span>':''}</div>
+const GEN=new Set(['장비','부품','소재','기타','서비스','제조','대형사','중소형','대형','중형','소형','기계','제품','전자제품','유통','산업','KOSDAQ','KOSPI','기업']);
+const broad=x=>{const t=(x.ind||'');return /전\s?산업|산업\s?전반|기업부문|전반/.test(t)||(t.split(/[,/·]/).length>=4)||/Daily|Weekly|Morning|Overnight|모닝|데일리/.test(x.t||'')};
+function relBox(r){if(!REP)return'';const N=REP.notes||[];const tk=[...new Set([...(r.mid||'').split(/[_\s·/]+/),r.big||''])].filter(t=>t&&t.length>=2&&!GEN.has(t));
+ const L=N.filter(x=>x.k==='산업').map(x=>{const men=(x.st||[]).some(n=>n&&(n===r.name||n.includes(r.name)));
+   const ind=!broad(x)&&(tk.some(t=>(x.ind||'').includes(t)||(x.t||'').includes(t))||(x.ind&&x.ind.length>=2&&!GEN.has(x.ind)&&(r.mid||'').includes(x.ind)));
+   return men||ind?{x,men,ind}:null}).filter(Boolean).sort((a,b)=>(b.men-a.men)||(b.x.d>a.x.d?1:b.x.d<a.x.d?-1:0)).slice(0,6);
+ return `<h3>관련 산업 보고서 <span class="small mute" style="font-weight:400">텔레그램 산업 보고서 중 이 종목을 언급했거나 같은 업종(${esc(r.mid||r.big||'')})을 다룬 것 · 언급한 것 먼저</span></h3>${L.length?L.map(({x,men})=>`<div style="border-top:1px solid var(--line);padding:10px 0">
+  <div><b>${esc(x.d)} · ${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.b)}</a>`:esc(x.b)}</b> ${men?'<span class="badge b-top">이 종목 언급</span>':'<span class="badge b-mid">같은 업종</span>'} <span class="small mute">${esc(x.ind||'')}</span></div>
   ${x.t?`<div style="margin:4px 0;font-weight:700">${esc(x.t)}</div>`:''}<div class="small" style="margin:4px 0">${esc(x.s)}</div></div>`).join(''):'<p class="small mute">최근 받은 산업 보고서 중 이 종목·업종을 다룬 것이 없습니다.</p>'}`}
 let NK='',NN=10;
 function renderNotes(){const el=document.getElementById('nlist');if(!el)return;const L=((REP&&REP.notes)||[]).filter(x=>!NK||x.k===NK);
@@ -551,16 +600,24 @@ document.addEventListener('click',e=>{if(e.target.id==='midx'){$('#fmid').value=
  const all=document.querySelector('#tabs button[data-t="all"]');tab='all';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===all));
  $('#fliq').checked=false;$('#fbig').value='';$('#fmid').value=tr.dataset.mid;sortK='total';sortD=-1;page=0;midChip();renderList();$('#lists').scrollIntoView({behavior:'smooth'})});
 $('#prev').addEventListener('click',()=>{page--;renderList()});$('#next').addEventListener('click',()=>{page++;renderList()});
+let IK='g',ID=-1;
 function industry(){const g={};R.filter(r=>liq(r)&&r.total!=null).forEach(r=>{const k=r.big+'|'+r.mid;(g[k]=g[k]||[]).push(r)});
- const rows=Object.entries(g).map(([k,L])=>{const t=L.filter(r=>r.t_pct>=.8).sort((a,b)=>b.total-a.total);return{b:k.split('|')[0],m:k.split('|')[1],n:L.length,t,avg:L.reduce((s,r)=>s+r.total,0)/L.length}}).sort((a,b)=>b.t.length-a.t.length||b.avg-a.avg);
- $('#itbl tbody').innerHTML=rows.map(x=>`<tr data-mid="${esc(x.m)}" title="이 업종 종목 보기"><td class="l">${esc(x.b)}</td><td class="l">${esc(x.m)}</td><td class="num">${x.n}</td><td class="num"><b>${x.t.length}</b></td><td class="num ${cls(x.avg)}">${nf(x.avg)}</td><td class="l" style="white-space:normal">${x.t.map(r=>`<a href="#search" data-c="${esc(r.code)}" style="color:inherit">${esc(r.name)}</a>`).join(', ')}</td></tr>`).join('')}
+ const rows=Object.entries(g).map(([k,L])=>{const t=L.filter(r=>r.t_pct>=.8).sort((a,b)=>b.total-a.total);
+  const C=L.filter(r=>r.per26>0&&r.per27>0&&r.mcap>0);let gr=null;if(C.length>=2){const a=C.reduce((s,r)=>s+r.mcap/r.per26,0),b=C.reduce((s,r)=>s+r.mcap/r.per27,0);gr=b/a-1}
+  let r1=null;if(CH){const W=L.map(r=>{const x=CH.rows[r.code],e=x&&x.eps27;return e&&e.m1!=null&&r.mcap?[e.m1,r.mcap]:null}).filter(Boolean);if(W.length>=2){const w=W.reduce((s,x)=>s+x[1],0);r1=W.reduce((s,x)=>s+x[0]*x[1],0)/w}}
+  return{b:k.split('|')[0],m:k.split('|')[1],n:L.length,nc:C.length,t,tn:t.length,g:gr,r1,avg:L.reduce((s,r)=>s+r.total,0)/L.length}});
+ const key={b:'b',m:'m',n:'n',g:'g',r1:'r1',t:'tn',avg:'avg'}[IK];
+ rows.sort((a,c)=>{const x=a[key],y=c[key];if(x==null&&y==null)return c.tn-a.tn;if(x==null)return 1;if(y==null)return -1;return(typeof x==='string'?x.localeCompare(y):x-y)*ID});
+ document.querySelectorAll('#itbl th[data-ik]').forEach(th=>{th.textContent=th.textContent.replace(/ [↓↑]$/,'')+(th.dataset.ik===IK?(ID<0?' ↓':' ↑'):'')});
+ $('#itbl tbody').innerHTML=rows.map(x=>`<tr data-mid="${esc(x.m)}" title="이 업종 종목 보기"><td class="l">${esc(x.b)}</td><td class="l"><b>${esc(x.m)}</b></td><td class="num">${x.n}</td><td class="num ${cls(x.g)}">${x.g==null?'—':pc(x.g,0)}<br><span class="small mute">${x.nc}종목 기준</span></td><td class="num ${cls(x.r1)}">${x.r1==null?'—':pc(x.r1)}</td><td class="num"><b>${x.tn}</b></td><td class="num ${cls(x.avg)}">${nf(x.avg)}</td><td class="l" style="white-space:normal">${x.t.map(r=>`<a href="#stock" data-c="${esc(r.code)}" style="color:inherit">${esc(r.name)}</a>`).join(', ')}</td></tr>`).join('')}
+document.querySelector('#itbl thead').addEventListener('click',e=>{const th=e.target.closest('th[data-ik]');if(!th)return;e.stopPropagation();const k=th.dataset.ik;ID=IK===k?-ID:(['b','m'].includes(k)?1:-1);IK=k;industry()});
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{M=d.meta;R=d.rows.map(a=>Object.fromEntries(M.cols.map((c,i)=>[c,a[i]])));
  [...new Set(R.map(r=>r.big).filter(Boolean))].sort().forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;$('#fbig').appendChild(o)});
  hero();method();midOpts();renderList();industry();loadRC();loadREP();loadCH();
  const hc=()=>{const m=location.hash.match(/c=([0-9A-Za-z]{6})/);return m?m[1]:null};
- const h=hc();show(h&&R.some(x=>x.code===h)?h:'005930');if(h)setTimeout(()=>$('#search').scrollIntoView(),50);
+ const h=hc();show(h&&R.some(x=>x.code===h)?h:'005930');
  loadLive();setInterval(()=>{const t=new Date(Date.now()+9*36e5),m=t.getUTCHours()*60+t.getUTCMinutes();if(t.getUTCDay()%6&&m>=540&&m<=960)loadLive()},300000);
- route();window.addEventListener('hashchange',()=>{route();const c=hc();if(c){show(c);$('#search').scrollIntoView({behavior:'smooth'})}else window.scrollTo(0,0)})}).catch(e=>{$('#loading').textContent='데이터를 불러오지 못했습니다: '+e.message});
+ route();loadBoard();window.addEventListener('hashchange',()=>{route();const c=hc();if(c){show(c);window.scrollTo(0,0)}})}).catch(e=>{$('#loading').textContent='데이터를 불러오지 못했습니다: '+e.message});
 }
 </script>
 
