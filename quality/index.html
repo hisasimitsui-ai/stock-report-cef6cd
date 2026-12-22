@@ -623,12 +623,12 @@ document.addEventListener('click',e=>{if(e.target.id==='midx'){$('#fmid').value=
  $('#fliq').checked=false;$('#fbig').value='';$('#fmid').value=tr.dataset.mid;sortK='imp';sortD=-1;page=0;midChip();renderList();industry();$('#lists').scrollIntoView({behavior:'smooth'})});
 $('#prev').addEventListener('click',()=>{page--;renderList()});$('#next').addEventListener('click',()=>{page++;renderList()});
 let IK='ir',ID=-1;
-function industry(){const g={};R.filter(r=>liq(r)&&r.big!=='금융'&&r.mid).forEach(r=>{(g[r.mid]=g[r.mid]||{b:r.big,m:r.mid,n:0}).n++});
+function industry(){const g={};R.filter(r=>r.big!=='금융'&&r.mid).forEach(r=>{(g[r.mid]=g[r.mid]||{b:r.big,m:r.mid,n:0}).n++});
  const A=Object.values(g).map(x=>{const iv=IMP&&IMP.ind?IMP.ind[x.m]:null;return Object.assign({},x,{ir:Array.isArray(iv)?iv[0]:null,irn:Array.isArray(iv)?iv[1]:0})});
  const main=A.filter(x=>x.ir!=null&&x.irn>=3).sort((a,b)=>b.ir-a.ir),few=A.filter(x=>x.ir!=null&&x.irn<3).sort((a,b)=>b.ir-a.ir),none=A.filter(x=>x.ir==null).sort((a,b)=>a.m.localeCompare(b.m));
  if(!IMP){return}
  const mx=Math.max(...main.map(x=>Math.abs(x.ir)),0.01),sel=$('#fmid').value;
- const row=(x,i)=>`<div class="irow${x.m===sel?' on':''}" data-mid="${esc(x.m)}" title="${esc(x.m)} 종목 보기"><span class="mute num">${i+1}</span><span><b>${esc(x.m)}</b> <span class="small mute">${esc(x.b)} · ${x.n}종목</span></span><span class="itrack"><i style="width:${Math.min(Math.abs(x.ir)/mx,1)*100}%;background:${x.ir>=0?'var(--up)':'var(--dn)'}"></i></span><b class="num ${cls(x.ir)}">${pc(x.ir)}</b></div>`;
+ const row=(x,i)=>`<div class="irow${x.m===sel?' on':''}" data-mid="${esc(x.m)}" title="${esc(x.m)} 종목 보기"><span class="mute num">${i+1}</span><span><b>${esc(x.m)}</b> <span class="small mute">${esc(x.b)} · ${x.n}종목 중 추정치 ${x.irn}</span></span><span class="itrack"><i style="width:${Math.min(Math.abs(x.ir)/mx,1)*100}%;background:${x.ir>=0?'var(--up)':'var(--dn)'}"></i></span><b class="num ${cls(x.ir)}">${pc(x.ir)}</b></div>`;
  $('#ilist').innerHTML=main.map(row).join('');
  $('#ilist2').innerHTML=few.map(row).join('');$('#i2n').textContent=few.length+'개';
  $('#ilist0').innerHTML=none.map(x=>`<a data-mid="${esc(x.m)}"${x.m===sel?' style="font-weight:700"':''}>${esc(x.m)}</a>`).join(' · ');$('#i0n').textContent=none.length+'개'}
