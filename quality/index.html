@@ -109,7 +109,7 @@ html{scroll-padding-top:110px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .guide{background:var(--card);border-radius:10px;padding:12px 16px;margin:0 0 14px;max-width:62em;font-size:14px}.guide[hidden]{display:none}.guide p{margin:6px 0}
 .sigs{line-height:2.1;margin:6px 0}.sg{display:inline-block;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700;margin-right:3px;background:var(--line);color:var(--mute)}
-.ilist{columns:340px;column-gap:28px}.irow{break-inside:avoid;display:grid;grid-template-columns:26px 1fr 110px 62px;align-items:center;gap:8px;padding:8px 8px;border-bottom:1px solid var(--line);border-radius:6px;cursor:pointer}.irow:hover{background:var(--card)}.irow.on{background:var(--mint);color:var(--mintink)}.itrack{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.itrack i{display:block;height:100%;border-radius:5px}.irow b.num{text-align:right}#ilist0 a{color:inherit;cursor:pointer}
+.ilist{columns:340px;column-gap:28px}.irow{break-inside:avoid;display:grid;grid-template-columns:26px 1fr 110px 62px;align-items:center;gap:8px;padding:8px 8px;border-bottom:1px solid var(--line);border-radius:6px;cursor:pointer}.irow:hover{background:var(--card)}.irow.on{background:var(--mint);color:var(--mintink)}.irow{grid-template-columns:26px 1fr}.dots{display:block;margin:5px 0 3px;line-height:11px}.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 2px 2px 0}.dots .u{background:var(--up)}.dots .d{background:var(--dn)}.dots .f{background:#9aa}.dots .x{border:1px solid #b5bbb8}.itrack{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.itrack i{display:block;height:100%;border-radius:5px}.irow b.num{text-align:right}#ilist0 a{color:inherit;cursor:pointer}
 .sg.up{background:#b8f5d0;color:#0b3d24}.sg.dn{background:#ffd5d2;color:#7a1410}
 #itbl th[data-ar]::after{content:attr(data-ar)}
 .ibar{display:inline-flex;align-items:center;gap:6px}.ibar i{display:inline-block;height:8px;border-radius:4px;background:var(--up)}
@@ -155,7 +155,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
  <div class="wrap">
   <h2>① 업종 고르기</h2>
   <p style="margin:0 0 4px;font-size:16px"><b>업종 안에서 이익 추정치를 올린 종목이 많은 업종</b>부터 보여 줍니다. 추정치가 올라가는 종목이 많은 업종에서 주도주가 나온다는 생각입니다.</p>
-  <p class="small mute" style="margin:0 0 14px">막대·% = 증권사 추정치가 있는 종목 가운데 최근 3개월 27E EPS 추정치를 올린 종목 비율(±0.5% 안은 유지). 줄 세우기는 종목 수까지 감안했습니다 — 3개 중 2개보다 31개 중 20개가 더 확실하므로 위에 옵니다(통계적으로 '적어도 이만큼은 올렸다'고 말할 수 있는 비율 순). 전체 종목 중 추정치가 있는 종목이 몇 개인지도 같이 보세요. 이 순서 방식은 2026-12-22에 바꿨고 아직 과거 자료 검증 전입니다. <b>업종을 누르면 아래 ②에 그 업종 종목이 나옵니다.</b></p>
+  <p class="small mute" style="margin:0 0 14px">점 하나가 종목 하나입니다. <span style="color:var(--up)">●</span> 최근 3개월 27E 추정치 올림 · <span style="color:var(--dn)">●</span> 내림 · <span style="color:#9aa">●</span> 유지(±0.5% 안) · ○ 증권사 추정치 없음. 줄 세우기는 올린 종목 수와 추정치 있는 종목 수를 함께 감안했습니다(3개 중 2개보다 31개 중 20개를 위로). 이 순서 방식은 아직 과거 자료 검증 전입니다. <b>업종을 누르면 아래 ②에 그 업종 종목이 나옵니다.</b></p>
   <div id="ilist" class="ilist"><p class="mute">불러오는 중…</p></div>
   <div id="ilist2" hidden></div><span id="i2n" hidden></span>
   <details class="small" style="margin-top:6px"><summary>증권사 추정치가 없는 업종 <span id="i0n"></span></summary><div id="ilist0" style="margin-top:8px;line-height:2"></div></details>
@@ -627,7 +627,7 @@ function industry(){const g={};R.filter(r=>r.big!=='금융'&&r.mid).forEach(r=>{
  const W=(k,n,z=1.645)=>{const p=k/n,den=1+z*z/n,c=p+z*z/(2*n),a=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return (c-a)/den};   // 윌슨 하한(90%): 표본이 적으면 낮게
  const A=Object.values(g),main=A.filter(x=>x.c>0).map(x=>Object.assign(x,{ratio:x.up/x.c,lb:W(x.up,x.c)})).sort((a,b)=>b.lb-a.lb||b.c-a.c),none=A.filter(x=>!x.c).sort((a,b)=>a.m.localeCompare(b.m));
  if(!main.length)return;const sel=$('#fmid').value;
- const row=(x,i)=>`<div class="irow${x.m===sel?' on':''}" data-mid="${esc(x.m)}" title="${esc(x.m)} 종목 보기"><span class="mute num">${i+1}</span><span><b>${esc(x.m)}</b> <span class="small mute">${esc(x.b)}</span><br><span class="small"><span class="up">올림 ${x.up}</span> · <span class="dn">내림 ${x.dn}</span> <span class="mute">/ 추정치 ${x.c} · 전체 ${x.n}종목</span></span></span><span class="itrack"><i style="width:${x.ratio*100}%;background:var(--up)"></i></span><b class="num">${Math.round(x.ratio*100)}%</b></div>`;
+ const row=(x,i)=>{const fl=x.c-x.up-x.dn,no=x.n-x.c;return `<div class="irow${x.m===sel?' on':''}" data-mid="${esc(x.m)}" title="${esc(x.m)} 종목 보기"><span class="mute num">${i+1}</span><span><b>${esc(x.m)}</b> <span class="small mute">${esc(x.b)} · ${x.n}종목</span><span class="dots">${'<i class="u"></i>'.repeat(x.up)}${'<i class="d"></i>'.repeat(x.dn)}${'<i class="f"></i>'.repeat(fl)}${'<i class="x"></i>'.repeat(no)}</span><span class="small"><span class="up">올림 ${x.up}</span> · <span class="dn">내림 ${x.dn}</span>${fl?` · 유지 ${fl}`:''} <span class="mute">· 추정치 없음 ${no}</span></span></span></div>`};
  $('#ilist').innerHTML=main.map(row).join('');
  $('#ilist0').innerHTML=none.map(x=>`<a data-mid="${esc(x.m)}"${x.m===sel?' style="font-weight:700"':''}>${esc(x.m)}</a>`).join(' · ');$('#i0n').textContent=none.length+'개'}
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{M=d.meta;R=d.rows.map(a=>Object.fromEntries(M.cols.map((c,i)=>[c,a[i]])));
