@@ -364,7 +364,7 @@ function finBox(F,P){if(!F||!F.q)return P&&P.s?`<h3>실적 <span class="small mu
 function perfTable(P){const n=P.y.length,L=P.y.map((y,i)=>y.slice(2,4)+(P.e[i]?'E':'A')),eb=i=>P.e[i]?' style="background:var(--mint);color:var(--mintink)"':'';
  const v=(k,i)=>P[k]?P[k][i]:null,cell=(x,i,f,c='')=>`<td class="num ${c}"${eb(i)}>${f(x)}</td>`;
  const yoy=k=>P.y.map((_,i)=>i&&v(k,i-1)>0&&v(k,i)!=null?v(k,i)/v(k,i-1)-1:null);
- const R=[['매출액','s',eok],['영업이익','op',eok],['순이익(지배)','np',eok],['EPS','eps',won],['PER','per',x=>nf(x,1)],['PBR','pbr',x=>nf(x,2)],['배당','dps',won]].filter(r=>P[r[1]]);
+ const R=[['매출액','s',eok],['영업이익','op',eok],['순이익(지배)','np',eok],['EPS','eps',won],['PER','per',x=>x==null?'—':nf(x,1)+'배'],['PBR','pbr',x=>x==null?'—':nf(x,2)+'배'],['배당','dps',won]].filter(r=>P[r[1]]);
  let b='';R.forEach(([nm,k,f])=>{b+=`<tr><td class="l">${nm}</td>${P.y.map((_,i)=>cell(v(k,i),i,f,v(k,i)<0?'dn':'')).join('')}</tr>`;
   if(k==='s'||k==='op'){const g=yoy(k);b+=`<tr><td class="l mute small">&nbsp;증가율</td>${g.map((x,i)=>cell(x,i,y=>y==null?'':pc(y,0),'small '+cls(x))).join('')}</tr>`}
   if(k==='op'&&P.s)b+=`<tr><td class="l mute small">&nbsp;영업이익률</td>${P.y.map((_,i)=>cell(v('s',i)?v('op',i)/v('s',i):null,i,y=>y==null?'—':pp(y),'small mute')).join('')}</tr>`;
@@ -453,7 +453,7 @@ function show(code){const r=R.find(x=>x.code===code);if(!r)return;CUR=code;$('#s
    ${NS?'':why('수익성',`영업이익률 <b class="num">${pp(r.opm)}</b> · ROE <b class="num">${pp(r.roe)}</b>`)}
    ${NS?'':why('가치',`PBR <b class="num">${nf(r.pbr)}배</b> <span class="mute">← 지난 1년 ROE(${pp(r.roe)})로 보면 적정 ${nf(r.fair_pbr)}배</span>`,gap(r.fair_pbr!=null&&r.pbr>0?r.fair_pbr/r.pbr-1:null))}
    ${!NS&&r.per27!=null?why('미래 PER',`PER 26E <b class="num">${nf(r.per26,1)}배</b> → 27E <b class="num">${nf(r.per27,1)}배</b> <span class="mute">← 이익 성장(${pc(r.eps_g)})으로 보면 적정 ${nf(r.per_fair,1)}배</span>`,gap(r.per_gap)):''}
-   ${!NS&&r.rc&&r.rc.pbr_band&&r.rc.pbr_pct!=null?why('PBR 밴드'+(r.rc.cyc?' <span class="small mute">사이클 업종 · 이 줄 우선</span>':''),`PBR <b class="num">${nf(r.pbr??r.rc.pbr_now)}</b> <span class="mute">← 2024년 이후 하단 ${nf(r.rc.pbr_band[0])} · 중간 ${nf(r.rc.pbr_band[1])} · 상단 ${nf(r.rc.pbr_band[2])} (위치 %는 전일 종가 기준)</span>`,(p=>`<span class="badge ${p<=.3?'b-top':p>=.7?'b-bot':'b-mid'}">${p<=.3?'밴드 하단권':p>=.7?'밴드 상단권':'밴드 중간'} ${Math.round(p*100)}%</span>`)(r.rc.pbr_pct)):''}
+   ${!NS&&r.rc&&r.rc.pbr_band&&r.rc.pbr_pct!=null?why('PBR 밴드'+(r.rc.cyc?' <span class="small mute">사이클 업종 · 이 줄 우선</span>':''),`PBR <b class="num">${nf(r.pbr??r.rc.pbr_now)}</b> <span class="mute">← 2024년 이후 하단 ${nf(r.rc.pbr_band[0])}배 · 중간 ${nf(r.rc.pbr_band[1])}배 · 상단 ${nf(r.rc.pbr_band[2])}배 (위치 %는 전일 종가 기준)</span>`,(p=>`<span class="badge ${p<=.3?'b-top':p>=.7?'b-bot':'b-mid'}">${p<=.3?'밴드 하단권':p>=.7?'밴드 상단권':'밴드 중간'} ${Math.round(p*100)}%</span>`)(r.rc.pbr_pct)):''}
   </div>
   ${live()&&r.cur!=null?`<p class="small mute" style="margin:10px 0 0">PER·PBR·시가총액·PER 여유는 현재가로 다시 계산했고, 점수·순위는 ${esc(M.asof)} 종가 기준입니다.</p>`:''}
   <p class="small mute" style="margin:12px 0 0">시가총액 ${KW(r.mcap)} · 하루 거래대금(20일 평균) ${KW(r.liq)} · 3개월 주가 <span class="${cls(r.mom3)}">${pc(r.mom3)}</span></p>
