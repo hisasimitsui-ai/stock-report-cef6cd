@@ -154,10 +154,10 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
 <section class="band" id="ind">
  <div class="wrap">
   <h2>① 업종 고르기</h2>
-  <p style="margin:0 0 4px;font-size:16px">증권사들이 <b>내년(27년) 이익 전망을 최근 3개월 동안 얼마나 올렸나</b> 순서입니다. 위에 있을수록 이익 전망이 좋아지는 업종입니다.</p>
-  <p class="small mute" style="margin:0 0 14px">숫자 = 업종 안 종목들의 27E 이익 추정치 3개월 변화율 가운데값(추정치 있는 종목 3개 이상인 업종). 2026년 검증에서 이 숫자가 높은 업종은 다음 3개월에도 추정치가 더 올랐습니다(6달 모두). <b>업종을 누르면 아래 ②에 그 업종 종목이 나옵니다.</b></p>
+  <p style="margin:0 0 4px;font-size:16px"><b>업종 안에서 이익 추정치를 올린 종목이 많은 업종</b>부터 보여 줍니다. 추정치가 올라가는 종목이 많은 업종에서 주도주가 나온다는 생각입니다.</p>
+  <p class="small mute" style="margin:0 0 14px">막대·% = 증권사 추정치가 있는 종목 가운데 최근 3개월 27E EPS 추정치를 올린 종목 비율(±0.5% 안은 유지). 줄 세우기는 종목 수까지 감안했습니다 — 3개 중 2개보다 31개 중 20개가 더 확실하므로 위에 옵니다(통계적으로 '적어도 이만큼은 올렸다'고 말할 수 있는 비율 순). 전체 종목 중 추정치가 있는 종목이 몇 개인지도 같이 보세요. 이 순서 방식은 2026-12-22에 바꿨고 아직 과거 자료 검증 전입니다. <b>업종을 누르면 아래 ②에 그 업종 종목이 나옵니다.</b></p>
   <div id="ilist" class="ilist"><p class="mute">불러오는 중…</p></div>
-  <details class="small" style="margin-top:14px"><summary>추정치 있는 종목이 2개뿐인 업종 <span id="i2n"></span> — 한두 종목에 크게 흔들려 따로 둠</summary><div id="ilist2" class="ilist" style="margin-top:8px"></div></details>
+  <div id="ilist2" hidden></div><span id="i2n" hidden></span>
   <details class="small" style="margin-top:6px"><summary>증권사 추정치가 없는 업종 <span id="i0n"></span></summary><div id="ilist0" style="margin-top:8px;line-height:2"></div></details>
  </div>
 </section>
@@ -623,14 +623,12 @@ document.addEventListener('click',e=>{if(e.target.id==='midx'){$('#fmid').value=
  $('#fliq').checked=false;$('#fbig').value='';$('#fmid').value=tr.dataset.mid;sortK='imp';sortD=-1;page=0;midChip();renderList();industry();$('#lists').scrollIntoView({behavior:'smooth'})});
 $('#prev').addEventListener('click',()=>{page--;renderList()});$('#next').addEventListener('click',()=>{page++;renderList()});
 let IK='ir',ID=-1;
-function industry(){const g={};R.filter(r=>r.big!=='금융'&&r.mid).forEach(r=>{(g[r.mid]=g[r.mid]||{b:r.big,m:r.mid,n:0}).n++});
- const A=Object.values(g).map(x=>{const iv=IMP&&IMP.ind?IMP.ind[x.m]:null;return Object.assign({},x,{ir:Array.isArray(iv)?iv[0]:null,irn:Array.isArray(iv)?iv[1]:0})});
- const main=A.filter(x=>x.ir!=null&&x.irn>=3).sort((a,b)=>b.ir-a.ir),few=A.filter(x=>x.ir!=null&&x.irn<3).sort((a,b)=>b.ir-a.ir),none=A.filter(x=>x.ir==null).sort((a,b)=>a.m.localeCompare(b.m));
- if(!IMP){return}
- const mx=Math.max(...main.map(x=>Math.abs(x.ir)),0.01),sel=$('#fmid').value;
- const row=(x,i)=>`<div class="irow${x.m===sel?' on':''}" data-mid="${esc(x.m)}" title="${esc(x.m)} 종목 보기"><span class="mute num">${i+1}</span><span><b>${esc(x.m)}</b> <span class="small mute">${esc(x.b)} · ${x.n}종목 중 추정치 ${x.irn}</span></span><span class="itrack"><i style="width:${Math.min(Math.abs(x.ir)/mx,1)*100}%;background:${x.ir>=0?'var(--up)':'var(--dn)'}"></i></span><b class="num ${cls(x.ir)}">${pc(x.ir)}</b></div>`;
+function industry(){const g={};R.filter(r=>r.big!=='금융'&&r.mid).forEach(r=>{const x=g[r.mid]=g[r.mid]||{b:r.big,m:r.mid,n:0,c:0,up:0,dn:0};x.n++;if(r.rev3!=null){x.c++;if(r.rev3>0.005)x.up++;else if(r.rev3<-0.005)x.dn++}});
+ const W=(k,n,z=1.645)=>{const p=k/n,den=1+z*z/n,c=p+z*z/(2*n),a=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return (c-a)/den};   // 윌슨 하한(90%): 표본이 적으면 낮게
+ const A=Object.values(g),main=A.filter(x=>x.c>0).map(x=>Object.assign(x,{ratio:x.up/x.c,lb:W(x.up,x.c)})).sort((a,b)=>b.lb-a.lb||b.c-a.c),none=A.filter(x=>!x.c).sort((a,b)=>a.m.localeCompare(b.m));
+ if(!main.length)return;const sel=$('#fmid').value;
+ const row=(x,i)=>`<div class="irow${x.m===sel?' on':''}" data-mid="${esc(x.m)}" title="${esc(x.m)} 종목 보기"><span class="mute num">${i+1}</span><span><b>${esc(x.m)}</b> <span class="small mute">${esc(x.b)}</span><br><span class="small"><span class="up">올림 ${x.up}</span> · <span class="dn">내림 ${x.dn}</span> <span class="mute">/ 추정치 ${x.c} · 전체 ${x.n}종목</span></span></span><span class="itrack"><i style="width:${x.ratio*100}%;background:var(--up)"></i></span><b class="num">${Math.round(x.ratio*100)}%</b></div>`;
  $('#ilist').innerHTML=main.map(row).join('');
- $('#ilist2').innerHTML=few.map(row).join('');$('#i2n').textContent=few.length+'개';
  $('#ilist0').innerHTML=none.map(x=>`<a data-mid="${esc(x.m)}"${x.m===sel?' style="font-weight:700"':''}>${esc(x.m)}</a>`).join(' · ');$('#i0n').textContent=none.length+'개'}
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{M=d.meta;R=d.rows.map(a=>Object.fromEntries(M.cols.map((c,i)=>[c,a[i]])));
  [...new Set(R.map(r=>r.big).filter(Boolean))].sort().forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;$('#fbig').appendChild(o)});
