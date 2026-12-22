@@ -51,13 +51,14 @@ html{scroll-padding-top:110px}
 </style>
 </head>
 <body>
-<nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html#home" data-k="home">개요</a><a href="board.html" data-k="flow" class="on">업종 흐름</a><a href="index.html#find" data-k="find">종목 찾기</a><a href="index.html#stock" data-k="stock">종목 분석</a><a href="index.html#feed" data-k="feed">리서치</a><form class="gs" action="index.html" onsubmit="event.preventDefault();var v=this.q.value.trim();if(v)location.href='index.html#q='+encodeURIComponent(v)"><input name="q" type="search" placeholder="종목 검색 (이름·코드)" aria-label="종목 검색"></form></div><div class="subin" data-g="flow"><a href="board.html" data-s="board">업종 게시판 (실시간)</a><a href="feedback.html" data-s="fb" class="on">품질점수 흐름</a></div><div class="subin" data-g="find" hidden><a href="index.html#find" data-s="ind">업종에서 찾기</a><a href="valuechain.html" data-s="vc">밸류체인에서 찾기</a></div></nav>
+<nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html#home" data-k="home" class="on">개요</a><a href="board.html" data-k="flow">업종 흐름</a><a href="index.html#find" data-k="find">종목 찾기</a><a href="index.html#stock" data-k="stock">종목 분석</a><a href="index.html#feed" data-k="feed">리서치</a><form class="gs" action="index.html" onsubmit="event.preventDefault();var v=this.q.value.trim();if(v)location.href='index.html#q='+encodeURIComponent(v)"><input name="q" type="search" placeholder="종목 검색 (이름·코드)" aria-label="종목 검색"></form></div><div class="subin" data-g="home"><a href="index.html#home" data-s="ov">개요</a><a href="feedback.html" data-s="fb" class="on">검증 결과 (품질점수 흐름)</a></div><div class="subin" data-g="find" hidden><a href="index.html#find" data-s="ind">업종에서 찾기</a><a href="valuechain.html" data-s="vc">밸류체인에서 찾기</a></div></nav>
 <style>
 </style>
 
 <header class="band hero"><div class="wrap">
- <div class="small"><a href="index.html">← 좋은 주식 품질점수</a> · <a href="board.html">업종 게시판</a> · <span id="asof">—</span> 종가까지</div>
- <h1>품질점수 흐름</h1>
+ <div class="small"><a href="index.html">← 좋은 주식 품질점수</a> · <a href="board.html">업종 흐름</a> · <span id="asof">—</span> 종가까지</div>
+ <h1>검증 결과 — 품질점수 흐름</h1>
+ <p class="small" style="margin:0 0 6px">우리 점수(종합점수·이익 개선)로 고른 종목이 실제로 어땠는지 매일 쌓는 기록입니다.</p>
  <p style="margin:0;max-width:46em" class="small" id="rule"></p>
  <div class="tabs" role="tablist" id="tabs"><button role="tab" data-k="day" aria-selected="true">일간</button><button role="tab" data-k="week" aria-selected="false">주간</button><button role="tab" data-k="month" aria-selected="false">월간</button></div>
 </div></header>
@@ -67,6 +68,19 @@ html{scroll-padding-top:110px}
  <div class="score" id="score"></div>
  <p class="small mute" id="raw" style="margin:12px 0 0"></p>
 </div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2 style="margin:0 0 6px">이익 개선 점수 기록</h2>
+ <p class="small mute" style="margin:0 0 10px">전날 종가 기준 '좋아지는 중인가'(이익 개선) 상위 20%, 그중 '아직 싼가'가 40 이상인 종목을 다음 날 동일가중 수익률로 따라갑니다. 시장 = 거래대금 10억↑ 전 종목 대표값.</p>
+ <div id="impx" class="small"></div>
+</div></section>
+<script>
+fetch('feedback.json?v='+Date.now()).then(r=>r.json()).then(d=>{const X=d.impx,el=document.getElementById('impx');
+ const pc=v=>v==null?'—':(v>0?'+':'')+(v*100).toFixed(2)+'%',c=v=>v==null?'':v>0?'up':v<0?'dn':'';
+ if(!X||!X.n){el.innerHTML='<p>2026-12-22 장마감부터 기록이 쌓입니다. 하루씩 늘어납니다.</p>';return}
+ const L=X.n-1,row=(n,k,cnt,win)=>`<tr><td class="l"><b>${n}</b>${cnt!=null?` <span class="mute">${cnt}종목</span>`:''}</td><td class="num ${c(X.day[k][L])}">${pc(X.day[k][L])}</td><td class="num ${c(X[k][L])}">${pc(X[k][L])}</td><td class="num">${win!=null?win+' / '+X.n:''}</td></tr>`;
+ el.innerHTML=`<div class="scroll"><table><thead><tr><th class="l">${X.start}부터 ${X.n}거래일</th><th>마지막 날 (${X.d[L]})</th><th>누적</th><th>시장 이긴 날</th></tr></thead><tbody>${row('이익 개선 상위 20%','top',X.n_top,X.win_top)}${row('그중 아직 싼가 40↑','both',X.n_both,X.win_both)}${row('시장','mkt',null,null)}</tbody></table></div>`}).catch(()=>{});
+</script>
 
 <section class="band" style="padding-top:0"><div class="wrap g2">
  <div>
