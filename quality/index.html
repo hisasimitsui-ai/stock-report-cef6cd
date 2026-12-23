@@ -110,6 +110,7 @@ html{scroll-padding-top:110px}
 .guide{background:var(--card);border-radius:10px;padding:12px 16px;margin:0 0 14px;max-width:62em;font-size:14px}.guide[hidden]{display:none}.guide p{margin:6px 0}
 .sigs{line-height:2.1;margin:6px 0}.sg{display:inline-block;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700;margin-right:3px;background:var(--line);color:var(--mute)}
 .ilist{columns:340px;column-gap:28px}.irow{break-inside:avoid;display:grid;grid-template-columns:26px 1fr 110px 62px;align-items:center;gap:8px;padding:8px 8px;border-bottom:1px solid var(--line);border-radius:6px;cursor:pointer}.irow:hover{background:var(--card)}.irow.on{background:var(--mint);color:var(--mintink)}.irow{grid-template-columns:26px 1fr}.dots{display:block;margin:5px 0 3px;line-height:11px}.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 2px 2px 0}.dots .u{background:var(--up)}.dots .d{background:var(--dn)}.dots .f{background:#9aa}.dots .x{border:1px solid #b5bbb8}.itrack{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.itrack i{display:block;height:100%;border-radius:5px}.irow b.num{text-align:right}#ilist0 a{color:inherit;cursor:pointer}
+.rsp{display:inline-flex;align-items:flex-end;gap:1px;height:26px;vertical-align:middle;margin-left:6px;cursor:help}.rsp .rb{display:inline-block;width:5px;background:var(--ink);opacity:.55;border-radius:1px}.rsp .rb.e{background:var(--up);opacity:.9}.rsp .rb.n{background:var(--dn)}
 .sg.up{background:#b8f5d0;color:#0b3d24}.sg.dn{background:#ffd5d2;color:#7a1410}
 #itbl th[data-ar]::after{content:attr(data-ar)}
 .ibar{display:inline-flex;align-items:center;gap:6px}.ibar i{display:inline-block;height:8px;border-radius:4px;background:var(--up)}
@@ -285,6 +286,13 @@ const pc=(v,d=1)=>v==null?'—':(v>0?'+':'')+(v*100).toFixed(d)+'%';
 const pp=(v,d=1)=>v==null?'—':(v*100).toFixed(d)+'%';
 const nf=(v,d=2)=>v==null?'—':Number(v).toFixed(d);
 const cls=v=>v==null?'':v>0?'up':v<0?'dn':'';
+let ROE=null;
+function roeRow(r){const x=ROE&&ROE.rows[r.code];if(!x)return '';const [med,now,nxt,lab,v,src]=x,Y=ROE.meta.years,ok=v.filter(t=>t!=null),mx=Math.max(...ok,0.01),mn=Math.min(...ok,0),rg=mx-mn||1;
+ const sp=v.map((t,i)=>t==null?'<i class="rb" style="height:2px;opacity:.15"></i>':`<i class="rb${Y[i].endsWith('E')?' e':''}${t<0?' n':''}" style="height:${3+Math.round((t-mn)/rg*22)}px"></i>`).join('');
+ const tip=v.map((t,i)=>t==null?'':`${Y[i]} ${Math.round(t*100)}%`).filter(Boolean).join(' · ');
+ const cl=/회복|올라가/.test(lab)?'b-top':/정점|내려가/.test(lab)?'b-bot':'b-mid';
+ return why('ROE 흐름',`<span class="mute">평소</span> <b class="num">${Math.round(med*100)}%</b> → <span class="mute">${src==='E'?'올해(26E)':'최근 4분기'}</span> <b class="num">${Math.round(now*100)}%</b>${nxt!=null?` → <span class="mute">내년(27E)</span> <b class="num">${Math.round(nxt*100)}%</b>`:''} <span class="rsp" title="${esc(tip)}">${sp}</span> <span class="mute small">· PBR ${nf(r.pbr)}배</span>`,`<span class="badge ${cl}">${esc(lab)}</span>`)}
+function loadROE(){fetch('roe.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ROE=j;if(CUR)show(CUR)}).catch(()=>{})}
 const why=(n,body,tag='')=>`<div class="wrow"><span class="wn">${n}</span><span class="wb">${body}</span><span class="wt">${tag}</span></div>`;
 const gap=v=>v==null?'':v>=.15?`<span class="badge b-top">${Math.round(v*100)}% 쌈</span>`:v<=-.15?`<span class="badge b-bot">${Math.round(-v/(1+v)*100)}% 비쌈</span>`:'<span class="badge b-mid">적정 수준</span>';
 const tlab=r=>r.t_pct==null?'':r.t_pct>=.8?'상위20%':r.t_pct<.2?'하위20%':'중간';
@@ -454,8 +462,7 @@ function show(code){const r=R.find(x=>x.code===code);if(!r)return;CUR=code;$('#s
    ${NS?'':why('성장',`매출 <b class="num ${cls(r.g_ttm)}">${pc(r.g_ttm)}</b> <span class="mute">최근 1년</span> · 최근 분기 <b class="num ${cls(r.g_q)}">${pc(r.g_q)}</b>`)}
    ${NS?'':why('지속성',`최근 4분기 중 <b class="num">${r.pos_share==null?'—':Math.round(r.pos_share*4)}분기</b> 매출 증가 · 이익률 흔들림 <b>${r.opm_vol==null?'—':r.opm_vol<.03?'작음':r.opm_vol<.08?'보통':'큼'}</b>`)}
    ${NS?'':why('수익성',`영업이익률 <b class="num">${pp(r.opm)}</b> · ROE <b class="num">${pp(r.roe)}</b>`)}
-   ${NS?'':why('가치',`PBR <b class="num">${nf(r.pbr)}배</b> <span class="mute">← 지난 1년 ROE(${pp(r.roe)})로 보면 적정 ${nf(r.fair_pbr)}배</span>`,gap(r.fair_pbr!=null&&r.pbr>0?r.fair_pbr/r.pbr-1:null))}
-   ${!NS&&r.per27!=null?why('미래 PER',`PER 26E <b class="num">${nf(r.per26,1)}배</b> → 27E <b class="num">${nf(r.per27,1)}배</b> <span class="mute">← 이익 성장(${pc(r.eps_g)})으로 보면 적정 ${nf(r.per_fair,1)}배</span>`,gap(r.per_gap)):''}
+   ${roeRow(r)}
    ${!NS&&r.rc&&r.rc.pbr_band&&r.rc.pbr_pct!=null?why('PBR 밴드'+(r.rc.cyc?' <span class="small mute">사이클 업종 · 이 줄 우선</span>':''),`PBR <b class="num">${nf(r.pbr??r.rc.pbr_now)}배</b> <span class="mute">← 2024년 이후 하단 ${nf(r.rc.pbr_band[0])}배 · 중간 ${nf(r.rc.pbr_band[1])}배 · 상단 ${nf(r.rc.pbr_band[2])}배 (위치 %는 전일 종가 기준)</span>`,(p=>`<span class="badge ${p<=.3?'b-top':p>=.7?'b-bot':'b-mid'}">${p<=.3?'밴드 하단권':p>=.7?'밴드 상단권':'밴드 중간'} ${Math.round(p*100)}%</span>`)(r.rc.pbr_pct)):''}
   </div>
   ${live()&&r.cur!=null?`<p class="small mute" style="margin:10px 0 0">PER·PBR·시가총액·PER 여유는 현재가로 다시 계산했고, 점수·순위는 ${esc(M.asof)} 종가 기준입니다.</p>`:''}
@@ -632,7 +639,7 @@ function industry(){const g={};R.filter(r=>r.big!=='금융'&&r.mid).forEach(r=>{
  $('#ilist0').innerHTML=none.map(x=>`<a data-mid="${esc(x.m)}"${x.m===sel?' style="font-weight:700"':''}>${esc(x.m)}</a>`).join(' · ');$('#i0n').textContent=none.length+'개'}
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{M=d.meta;R=d.rows.map(a=>Object.fromEntries(M.cols.map((c,i)=>[c,a[i]])));
  [...new Set(R.map(r=>r.big).filter(Boolean))].sort().forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;$('#fbig').appendChild(o)});
- $('#fliq').checked=true;hero();method();midOpts();renderList();industry();loadRC();loadREP();loadCH();loadIMP();
+ $('#fliq').checked=true;hero();method();midOpts();renderList();industry();loadRC();loadREP();loadCH();loadIMP();loadROE();
  const hc=()=>{const m=location.hash.match(/c=([0-9A-Za-z]{6})/);return m?m[1]:null};
  const h=hc();show(h&&R.some(x=>x.code===h)?h:'005930');
  loadLive();setInterval(()=>{const t=new Date(Date.now()+9*36e5),m=t.getUTCHours()*60+t.getUTCMinutes();if(t.getUTCDay()%6&&m>=540&&m<=960)loadLive()},300000);
