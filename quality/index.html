@@ -297,7 +297,7 @@ function roeRow(r){const x=ROE&&ROE.rows[r.code];if(!x)return '';const [med,now,
   band=`<span class="pband" title="PBR 밴드(2024년 이후) 하단 ${nf(lo)} · 중간 ${nf(B[1])} · 상단 ${nf(hi)}배"><span class="cur" style="left:${q(r.pbr)}%">PBR ${nf(r.pbr)}배</span><span class="tr"></span><span class="md" style="left:${q(B[1])}%"></span><span class="mk" style="left:${q(r.pbr)}%"></span><span class="lb" style="left:0">${nf(lo)}</span><span class="lb" style="right:0">${nf(hi)}</span></span>`}
  return why('PBR · ROE',`<div class="vrow">${band}<span class="vcol"><span class="rsp" title="${esc(tip)}">${sp}</span><span class="small">ROE <span class="mute">평소</span> <b>${P(med)}</b> → <span class="mute">${src==='E'?'26E':'최근'}</span> <b>${P(now)}</b>${nxt!=null?` → <span class="mute">27E</span> <b>${P(nxt)}</b>`:''}</span></span></div>`,`<span class="badge ${cl}">${esc(lab)}</span>`)}
 let EARN=null;
-function earnRow(r){const x=EARN&&EARN.rows[r.code];if(!x)return '';const [e6,e7,e8,v7,v8]=x,g=(a,b)=>a>0&&b!=null?b/a-1:null,g7=g(e6,e7),g8=g(e7,e8);
+function earnRow(r){const x=EARN&&EARN.rows[r.code];if(!x)return '';const [e6,e7,e8,v7,v8,peg,pp_]=x,g=(a,b)=>a>0&&b!=null?b/a-1:null,g7=g(e6,e7),g8=g(e7,e8);
  const lab=g7==null?'':g7>0.05&&(g8==null||g8>=0)?'늘어나는 중':g7<-0.05&&g8!=null&&g8>0.05?'줄었다가 회복':g7<-0.05?'줄어드는 중':g8!=null&&g8>0.05?'내후년부터 늘어남':'비슷';
  const cl=/늘어|회복/.test(lab)?'b-top':/줄어드는/.test(lab)?'b-bot':'b-mid',rv=v=>v==null?'—':`<b class="${cls(v)}">${pc(v,0)}</b>`;
  const E=[['26E',e6],['27E',e7],['28E',e8]].filter(t=>t[1]!=null),mx=Math.max(...E.map(t=>Math.abs(t[1])),1);
@@ -305,7 +305,7 @@ function earnRow(r){const x=EARN&&EARN.rows[r.code];if(!x)return '';const [e6,e7
  const ch=[null,g7,g8];
  const bars=E.map(([y,v],i)=>`${i&&ch[i]!=null?`<span class="ech ${cls(ch[i])}">${pc(ch[i],0)}</span>`:''}<span class="eb"><span class="ev">${sh(v)}</span><i style="height:${Math.max(3,Math.round(Math.abs(v)/mx*34))}px;background:${v<0?'var(--dn)':i?'var(--up)':'#9aa'}"></i><span class="ey">${y}</span></span>`).join('');
  const per=e=>r.per27&&e7>0&&e>0?nf(r.per27*e7/e,1):'—';
- return why('이익 전망',`<div class="vrow"><span class="ebars">${bars}</span><span class="vcol small"><span>추정치 3개월 · 27E ${rv(v7)} · 28E ${rv(v8)}</span><span class="mute">PER ${per(e6)} → ${per(e7)}${e8!=null?' → '+per(e8):''}배</span></span></div>`,lab?`<span class="badge ${cl}">${lab}</span>`:'')}
+ return why('이익 전망',`<div class="vrow"><span class="ebars">${bars}</span><span class="vcol small"><span>추정치 3개월 · 27E ${rv(v7)} · 28E ${rv(v8)}</span><span class="mute">PER ${per(e6)} → ${per(e7)}${e8!=null?' → '+per(e8):''}배</span><span>${peg!=null?`성장 대비 PER(PEG) <b>${nf(peg,1)}</b>${pp_!=null&&pp_>=.8?' <span class="badge b-bot" title="27E PER ÷ 26E→28E 연평균 이익 성장률. 상위 20%(성장에 비해 비싼 쪽)는 2026년 검증에서 6달 모두 평균보다 못했습니다">성장 대비 비쌈</span>':''}`:`<span class="mute">PEG 없음 · 26E→28E 이익이 늘지 않음</span>`}</span></span></div>`,lab?`<span class="badge ${cl}">${lab}</span>`:'')}
 function loadEARN(){fetch('earn.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;EARN=j;if(CUR)show(CUR)}).catch(()=>{})}
 function loadROE(){fetch('roe.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ROE=j;if(CUR)show(CUR)}).catch(()=>{})}
 const why=(n,body,tag='')=>`<div class="wrow"><span class="wn">${n}</span><span class="wb">${body}</span><span class="wt">${tag}</span></div>`;
