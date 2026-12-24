@@ -111,6 +111,7 @@ html{scroll-padding-top:110px}
 .sigs{line-height:2.1;margin:6px 0}.sg{display:inline-block;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700;margin-right:3px;background:var(--line);color:var(--mute)}
 .ilist{columns:340px;column-gap:28px}.irow{break-inside:avoid;display:grid;grid-template-columns:26px 1fr 110px 62px;align-items:center;gap:8px;padding:8px 8px;border-bottom:1px solid var(--line);border-radius:6px;cursor:pointer}.irow:hover{background:var(--card)}.irow.on{background:var(--mint);color:var(--mintink)}.irow{grid-template-columns:26px 1fr}.dots{display:block;margin:5px 0 3px;line-height:11px}.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 2px 2px 0}.dots .u{background:var(--up)}.dots .d{background:var(--dn)}.dots .f{background:#9aa}.dots .x{border:1px solid #b5bbb8}.itrack{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.itrack i{display:block;height:100%;border-radius:5px}.irow b.num{text-align:right}#ilist0 a{color:inherit;cursor:pointer}
 .rsp{display:inline-flex;align-items:flex-end;gap:1px;height:26px;vertical-align:middle;margin-left:6px;cursor:help}.rsp .rb{display:inline-block;width:5px;background:var(--ink);opacity:.55;border-radius:1px}.rsp .rb.e{background:var(--up);opacity:.9}.rsp .rb.n{background:var(--dn)}
+.vrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.vcol{display:flex;flex-direction:column;gap:3px}.band{position:relative;display:inline-block;width:190px;height:44px}.band .tr{position:absolute;top:22px;left:0;right:0;height:6px;border-radius:3px;background:var(--line)}.band .md{position:absolute;top:19px;width:1px;height:12px;background:var(--mute)}.band .mk{position:absolute;top:16px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}.band .cur{position:absolute;top:0;font-size:13px;font-weight:700;white-space:nowrap;transform:translateX(-50%)}.band .lb{position:absolute;top:31px;font-size:11px;color:var(--mute)}.ebars{display:inline-flex;align-items:flex-end;gap:6px}.eb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}.eb i{display:block;width:26px;border-radius:3px 3px 0 0}.eb .ev{font-weight:700;font-size:12px}.eb .ey{color:var(--mute)}.ech{font-size:11px;font-weight:700;align-self:center;margin-bottom:14px}
 .sg.up{background:#b8f5d0;color:#0b3d24}.sg.dn{background:#ffd5d2;color:#7a1410}
 #itbl th[data-ar]::after{content:attr(data-ar)}
 .ibar{display:inline-flex;align-items:center;gap:6px}.ibar i{display:inline-block;height:8px;border-radius:4px;background:var(--up)}
@@ -289,19 +290,22 @@ const cls=v=>v==null?'':v>0?'up':v<0?'dn':'';
 let ROE=null;
 function roeRow(r){const x=ROE&&ROE.rows[r.code];if(!x)return '';const [med,now,nxt,lab,v,src]=x,Y=ROE.meta.years,ok=v.filter(t=>t!=null),mx=Math.max(...ok,0.01),mn=Math.min(...ok,0),rg=mx-mn||1;
  const sp=v.map((t,i)=>t==null?'<i class="rb" style="height:2px;opacity:.15"></i>':`<i class="rb${Y[i].endsWith('E')?' e':''}${t<0?' n':''}" style="height:${3+Math.round((t-mn)/rg*22)}px"></i>`).join('');
- const tip=v.map((t,i)=>t==null?'':`${Y[i]} ${Math.round(t*100)}%`).filter(Boolean).join(' · ');
- const cl=/회복|올라가/.test(lab)?'b-top':/정점|내려가/.test(lab)?'b-bot':'b-mid';
- return why('PBR · ROE',`<span class="mute">평소</span> <b class="num">${Math.round(med*100)}%</b> → <span class="mute">${src==='E'?'올해(26E)':'최근 4분기'}</span> <b class="num">${Math.round(now*100)}%</b>${nxt!=null?` → <span class="mute">내년(27E)</span> <b class="num">${Math.round(nxt*100)}%</b>`:''} <span class="rsp" title="${esc(tip)}">${sp}</span> <br><span class="small"><b>PBR ${nf(r.pbr)}배</b>${r.rc&&r.rc.pbr_band&&r.rc.pbr_pct!=null?` <span class="mute">· 2024년 이후 밴드 하단 ${nf(r.rc.pbr_band[0])} · 중간 ${nf(r.rc.pbr_band[1])} · 상단 ${nf(r.rc.pbr_band[2])}배 중 ${Math.round(r.rc.pbr_pct*100)}% 위치</span>`:''}</span>`,`<span class="badge ${cl}">${esc(lab)}</span>`)}
-let PEER=null;
-function perRow(r){const x=PEER&&PEER.rows[r.code];if(!x)return '';const [per,pm,sg,opm,roe,nm]=x;
- return why('PER 비교',`27E PER <b class="num">${nf(per,1)}배</b> · <span class="mute">27E 매출성장·영업이익률·ROE가 비슷한 30개 회사는 보통</span> <b class="num">${nf(pm,1)}배</b><br><span class="small mute">이 종목 27E: 매출성장 ${pc(sg,0)} · 영업이익률 ${pp(opm)} · ROE ${pp(roe)} · 가장 비슷한 회사: ${nm.map(esc).join(', ')}</span>`)}
-function loadPEER(){fetch('peer.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;PEER=j;if(CUR)show(CUR)}).catch(()=>{})}
+ const tip=v.map((t,i)=>t==null?'':`${Y[i]} ${Math.round(t*100)}%`).filter(Boolean).join(' · '),P=n=>Math.round(n*100)+'%';
+ const cl=/회복|올라가/.test(lab)?'b-top':/정점|내려가/.test(lab)?'b-bot':'b-mid',rc=r.rc,B=rc&&rc.pbr_band;
+ let band=`<b class="num" style="font-size:17px">PBR ${nf(r.pbr)}배</b>`;
+ if(B&&r.pbr>0){const lo=B[0],hi=B[2],q=t=>Math.max(0,Math.min(100,(t-lo)/(hi-lo)*100));
+  band=`<span class="band" title="PBR 밴드(2024년 이후) 하단 ${nf(lo)} · 중간 ${nf(B[1])} · 상단 ${nf(hi)}배"><span class="cur" style="left:${q(r.pbr)}%">PBR ${nf(r.pbr)}배</span><span class="tr"></span><span class="md" style="left:${q(B[1])}%"></span><span class="mk" style="left:${q(r.pbr)}%"></span><span class="lb" style="left:0">${nf(lo)}</span><span class="lb" style="right:0">${nf(hi)}</span></span>`}
+ return why('PBR · ROE',`<div class="vrow">${band}<span class="vcol"><span class="rsp" title="${esc(tip)}">${sp}</span><span class="small">ROE <span class="mute">평소</span> <b>${P(med)}</b> → <span class="mute">${src==='E'?'26E':'최근'}</span> <b>${P(now)}</b>${nxt!=null?` → <span class="mute">27E</span> <b>${P(nxt)}</b>`:''}</span></span></div>`,`<span class="badge ${cl}">${esc(lab)}</span>`)}
 let EARN=null;
-function earnRow(r){const x=EARN&&EARN.rows[r.code];if(!x)return '';const [e6,e7,e8,v7,v8]=x,g=(a,b)=>a>0&&b!=null?b/a-1:null,g7=g(e6,e7),g8=g(e7,e8),px=r._o&&r._o.cur||null;
+function earnRow(r){const x=EARN&&EARN.rows[r.code];if(!x)return '';const [e6,e7,e8,v7,v8]=x,g=(a,b)=>a>0&&b!=null?b/a-1:null,g7=g(e6,e7),g8=g(e7,e8);
  const lab=g7==null?'':g7>0.05&&(g8==null||g8>=0)?'늘어나는 중':g7<-0.05&&g8!=null&&g8>0.05?'줄었다가 회복':g7<-0.05?'줄어드는 중':g8!=null&&g8>0.05?'내후년부터 늘어남':'비슷';
- const cl=/늘어|회복/.test(lab)?'b-top':/줄어드는/.test(lab)?'b-bot':'b-mid',rv=v=>v==null?'—':`<span class="${cls(v)}">${pc(v,0)}</span>`;
- const per=(e)=>r.per27&&e7>0&&e>0?nf(r.per27*e7/e,1)+'배':'—';
- return why('이익 전망',`EPS 26E <b class="num">${won(e6)}</b> → 27E <b class="num">${won(e7)}</b>${g7!=null?` <span class="${cls(g7)}">(${pc(g7,0)})</span>`:''}${e8!=null?` → 28E <b class="num">${won(e8)}</b>${g8!=null?` <span class="${cls(g8)}">(${pc(g8,0)})</span>`:''}`:''}<br><span class="small"><span class="mute">추정치 3개월 변화</span> 27E ${rv(v7)} · 28E ${rv(v8)} <span class="mute">· 지금 가격이면 PER 26E ${per(e6)} → 27E ${per(e7)} → 28E ${per(e8)}</span></span>`,lab?`<span class="badge ${cl}">${lab}</span>`:'')}
+ const cl=/늘어|회복/.test(lab)?'b-top':/줄어드는/.test(lab)?'b-bot':'b-mid',rv=v=>v==null?'—':`<b class="${cls(v)}">${pc(v,0)}</b>`;
+ const E=[['26E',e6],['27E',e7],['28E',e8]].filter(t=>t[1]!=null),mx=Math.max(...E.map(t=>Math.abs(t[1])),1);
+ const sh=v=>Math.abs(v)>=1e4?(v/1e4).toFixed(Math.abs(v)>=1e5?0:1)+'만':Math.round(v).toLocaleString();
+ const ch=[null,g7,g8];
+ const bars=E.map(([y,v],i)=>`${i&&ch[i]!=null?`<span class="ech ${cls(ch[i])}">${pc(ch[i],0)}</span>`:''}<span class="eb"><span class="ev">${sh(v)}</span><i style="height:${Math.max(3,Math.round(Math.abs(v)/mx*34))}px;background:${v<0?'var(--dn)':i?'var(--up)':'#9aa'}"></i><span class="ey">${y}</span></span>`).join('');
+ const per=e=>r.per27&&e7>0&&e>0?nf(r.per27*e7/e,1):'—';
+ return why('이익 전망',`<div class="vrow"><span class="ebars">${bars}</span><span class="vcol small"><span>추정치 3개월 · 27E ${rv(v7)} · 28E ${rv(v8)}</span><span class="mute">PER ${per(e6)} → ${per(e7)}${e8!=null?' → '+per(e8):''}배</span></span></div>`,lab?`<span class="badge ${cl}">${lab}</span>`:'')}
 function loadEARN(){fetch('earn.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;EARN=j;if(CUR)show(CUR)}).catch(()=>{})}
 function loadROE(){fetch('roe.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ROE=j;if(CUR)show(CUR)}).catch(()=>{})}
 const why=(n,body,tag='')=>`<div class="wrow"><span class="wn">${n}</span><span class="wb">${body}</span><span class="wt">${tag}</span></div>`;
