@@ -1,7 +1,7 @@
 {
- "asof_price": "2026-12-24",
- "asof_consensus": "2026-12-24",
- "made": "2026-12-24 18:41",
+ "asof_price": "2026-12-25",
+ "asof_consensus": "2026-12-25",
+ "made": "2026-12-25 18:45",
  "universe": "코스피 컨센서스 보유 328종목",
  "n": 328,
  "mcap_jo": 4047,
@@ -11,10 +11,10 @@
  "per_fy1": 3.58,
  "fy0": 2026,
  "fy1": 2027,
- "fy0_weight": 0.022,
+ "fy0_weight": 0.019,
  "trailing_per": 6.13,
  "trailing_quarter": "2026/09",
- "fwd_earnings_yield_pct": 27.78,
+ "fwd_earnings_yield_pct": 27.81,
  "ni_fy1_now_jo": 1131.3,
  "ni_fy1_chg_1m": {
   "base": "2026-11-13",
