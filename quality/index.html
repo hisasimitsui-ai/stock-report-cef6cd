@@ -484,6 +484,7 @@ function show(code){const r=R.find(x=>x.code===code);if(!r)return;CUR=code;$('#s
    ${roeRow(r)}
    ${earnRow(r)}
   </div>
+  <p style="margin:10px 0 0"><a class="small" href="dart.html#c=${esc(r.code)}" style="font-weight:700">나만의 DART — 12개 분기 실적·영업이익 변화 이유 보기 →</a></p>
   ${live()&&r.cur!=null?`<p class="small mute" style="margin:10px 0 0">PER·PBR·시가총액·PER 여유는 현재가로 다시 계산했고, 점수·순위는 ${esc(M.asof)} 종가 기준입니다.</p>`:''}
   <p class="small mute" style="margin:12px 0 0">시가총액 ${KW(r.mcap)} · 하루 거래대금(20일 평균) ${KW(r.liq)} · 3개월 주가 <span class="${cls(r.mom3)}">${pc(r.mom3)}</span></p>
   <details class="more"><summary>숫자 전체 보기</summary><div class="mets">
