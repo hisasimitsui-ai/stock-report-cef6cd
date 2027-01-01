@@ -66,99 +66,142 @@ a{color:inherit}
 #cat .gs input{font:inherit;font-size:15px;min-height:44px;width:min(240px,60vw);padding:0 14px;border:1.5px solid var(--ink,#111);border-radius:99px;background:var(--bg,#fff);color:var(--ink,#111)}
 html{scroll-padding-top:110px}
 </style>
+<style>
+.srch{position:relative;margin-left:auto}.srch input{font:inherit;font-size:14px;min-height:40px;width:min(260px,70vw);padding:0 14px;border:1.5px solid var(--ink);border-radius:99px;background:#fff}
+.sg{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:260px;max-height:340px;overflow:auto;z-index:30}.sg[hidden]{display:none}
+.sg button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14px;padding:9px 14px;cursor:pointer}.sg button:hover,.sg button.on{background:var(--pg)}.sg small{color:var(--mute)}
+.star{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer}.star[aria-pressed=true]{background:#fff4d6;border-color:#e0a100}
+.mchk{display:inline-flex;gap:4px;flex-wrap:wrap}.mchk label{font-size:12.5px;font-weight:500;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}.mchk input{margin:0}
+.mchk label i{display:inline-block;width:10px;height:10px;border-radius:2px}
+details.calc summary{cursor:pointer;font-weight:700}details.calc[open] summary{margin-bottom:6px}
+.dl{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;cursor:pointer;margin-left:auto}
+.side .empty{margin:6px 20px;font-size:12.5px;color:#7d7d78}
+</style>
 </head>
 <body>
 <nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html#home" data-k="home">개요</a><a href="board.html" data-k="flow">업종 흐름</a><a href="index.html#find" data-k="find">종목 찾기</a><a href="index.html#stock" data-k="stock">종목 분석</a><a href="index.html#feed" data-k="feed">리서치</a><a href="dart.html" data-k="dart" class="on">나만의 DART</a><form class="gs" action="index.html" onsubmit="event.preventDefault();var v=this.q.value.trim();if(v)location.href='index.html#q='+encodeURIComponent(v)"><input name="q" type="search" placeholder="종목 검색 (이름·코드)" aria-label="종목 검색"></form></div><div class="subin" data-g="home" hidden><a href="index.html#home" data-s="ov">개요</a><a href="feedback.html" data-s="fb">검증 결과 (품질점수 흐름)</a></div><div class="subin" data-g="find" hidden><a href="index.html#find" data-s="ind">업종에서 찾기</a><a href="valuechain.html" data-s="vc">밸류체인에서 찾기</a></div></nav>
 <div class="app">
-<aside class="side" aria-label="기업 목록"><h2>MY DART</h2><div id="list"></div><p class="note" id="rule"></p></aside>
+<aside class="side" aria-label="관심 기업"><h2>MY DART</h2><div id="list"></div><p class="note" id="rule"></p></aside>
 <main>
-<div class="hd"><h1 id="nm">불러오는 중…</h1><span class="mute" id="sub"></span></div>
+<div class="hd"><h1 id="nm">불러오는 중…</h1><span class="mute" id="sub"></span><button class="star" id="star" aria-pressed="false">☆ 관심 기업</button>
+<div class="srch"><input id="sq" type="search" placeholder="전 종목 검색 (이름·코드)" autocomplete="off" aria-label="종목 검색"><div class="sg" id="sg" hidden></div></div></div>
 <div class="qs" id="qs" role="group" aria-label="분기 선택"></div>
 <div class="cards" id="cards"></div>
-<div class="box"><h3>최근 12개 분기 <span class="seg" id="tsel"><button data-k="op" aria-pressed="true">영업이익</button><button data-k="rev" aria-pressed="false">매출</button><button data-k="opm" aria-pressed="false">영업이익률</button></span><span class="lg"><i style="background:#2b2b28"></i>분기 실적<i style="background:var(--px);height:2px"></i>주가(주간)<i style="border-top:2px dashed var(--red);height:0;background:none"></i>잠정실적 공시일</span></h3><div id="trend"></div></div>
-<div class="two">
-<div class="box"><h3>손익계산서 <span class="lg">연결 · 분기 3개월</span></h3><div class="scroll" id="is"></div></div>
-<div class="box"><h3>영업이익은 왜 달라졌나 <span class="seg" id="wsel"><button data-k="yoy" aria-pressed="true">전년 같은 분기와</button><button data-k="qoq" aria-pressed="false">직전 분기와</button></span></h3><div id="wf"></div><div class="calc" id="calc"></div></div>
-</div>
+<div class="box"><h3>최근 12개 분기 <span class="mchk" id="msel"></span><span class="lg"><i style="background:var(--px);height:2px"></i>주가(주간)<i style="border-top:2px dashed var(--red);height:0;background:none"></i>잠정실적 공시일</span></h3><div id="trend"></div></div>
+<div class="box"><h3>손익계산서 <span class="lg" id="isnote">분기 3개월</span><button class="dl" id="dl">CSV 내려받기</button></h3><div class="scroll" id="is"></div></div>
+<div class="box"><h3>영업이익은 왜 달라졌나 <span class="seg" id="wsel"><button data-k="yoy" aria-pressed="true">전년 같은 분기와</button><button data-k="qoq" aria-pressed="false">직전 분기와</button></span></h3><div id="wf"></div><details class="calc" id="calcw"><summary>계산 과정 보기</summary><div id="calc"></div></details></div>
 <div class="box"><h3>실적 브리핑 <span class="lg">이 분기 실적 발표 뒤 나온 증권사 리뷰 · 원문 링크</span></h3><div id="brief"></div></div>
 </main>
 </div>
 <script>
 const $=s=>document.querySelector(s);
 const KW=v=>{if(v==null||isNaN(v))return '—';const a=Math.abs(v);return a>=10000?(v/10000).toFixed(a>=100000?1:2).replace(/\.?0+$/,'')+'조':Math.round(v).toLocaleString('ko-KR')+'억'};
-const PC=(a,b)=>(a==null||b==null||b===0)?null:(b<0||a<0)?null:(a/b-1);
+const KS=v=>(v>0?'+':v<0?'−':'')+KW(Math.abs(v));
+const PC=(a,b)=>(a==null||b==null||b<=0||a<0)?null:(a/b-1);
 const pct=(r,d=1)=>r==null?'—':(r>0?'+':'')+(r*100).toFixed(d)+'%';
 const cls=r=>r==null?'':r>0?'up':r<0?'dn':'';
-let D=null,cur=0,qi=-1,tk='op',wk='yoy';
-const opm=r=>(r&&r.rev&&r.op!=null)?r.op/r.rev:null;
-function prevIdx(i,k){const q=D.rows[cur].q;if(k==='qoq')return i-1;const [y,n]=q[i].q.split('Q');const t=(+y-1)+'Q'+n;return q.findIndex(x=>x.q===t)}
-function list(){$('#list').innerHTML=D.rows.map((r,i)=>`<button aria-current="${i===cur}" data-i="${i}">${r.name}<small>${r.code}</small></button>`).join('');$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;qi=-1;location.hash='c='+D.rows[cur].code;draw()}}
-function draw(){list();const R=D.rows[cur],Q=R.q;if(qi<0||qi>=Q.length)qi=Q.length-1;
- $('#nm').textContent=R.name;$('#sub').textContent=`${R.code} · DART 연결 기준 · 단위 억원(1조 이상은 조)`;
+const esc=t=>(t||'').replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;');
+let IDX=null,META=null,SH={},R=null,qi=-1,wk='yoy',MS=['op'];
+const FINK=[['fnii','순이자이익',1],['ffee','순수수료이익',1],['fins','보험손익',1],['finv','투자손익',1],['fprov','충당금 전입',-1],['fgna','일반관리비',-1]];
+const isFin=r=>!!(r&&r.fin);
+const opm=r=>(r&&r.op!=null&&top(r))?r.op/top(r):null;
+function top(r){if(!r)return null;if(r.rev!=null)return r.rev;if(r.fin){let s=0,n=0;for(const [k,,sg] of FINK)if(sg>0&&r[k]!=null){s+=r[k];n++}return n?s:null}return null}
+const topName=()=>R&&R.q.some(r=>r.rev==null&&r.fin)?'순영업수익':'매출';
+const shard=c=>(parseInt(c.slice(-2),36)%META.ns);
+const W0=()=>{let w=META.watch.slice();try{const j=JSON.parse(localStorage.getItem('mydart_watch')||'null');if(Array.isArray(j))w=j}catch(e){}return w};
+function saveW(w){try{localStorage.setItem('mydart_watch',JSON.stringify(w))}catch(e){}}
+const nameOf=c=>{const r=IDX.find(x=>x[0]===c);return r?r[1]:c};
+function list(){const w=W0();$('#list').innerHTML=(w.length?w.map(c=>`<button aria-current="${R&&R.code===c}" data-c="${c}">${nameOf(c)}<small>${c}</small></button>`).join(''):'<p class="empty">관심 기업이 없습니다. 검색으로 찾아 ☆를 누르세요.</p>')+(R&&!w.includes(R.code)?`<button aria-current="true" data-c="${R.code}">${R.name}<small>${R.code} · 검색으로 연 종목</small></button>`:'');}
+$('#list').onclick=e=>{const b=e.target.closest('button');if(b)open_(b.dataset.c)};
+async function open_(c){const s=shard(c);if(!SH[s]){try{SH[s]=await fetch('dart_q/s'+String(s).padStart(2,'0')+'.json?'+META.made).then(r=>r.json())}catch(e){SH[s]={}}}
+ const r=SH[s][c];if(!r){$('#nm').textContent=nameOf(c);$('#sub').textContent=c+' · 아직 DART 숫자를 받지 못한 종목입니다(전 종목은 며칠에 나눠 받는 중).';['#qs','#cards','#trend','#is','#wf','#calc','#brief'].forEach(x=>$(x).innerHTML='');R={code:c,name:nameOf(c),q:[]};list();star();return}
+ R=r;R.q=R.q.filter(x=>!x.none);qi=R.q.length-1;history.replaceState(null,'','#c='+c);draw()}
+function star(){const w=W0(),on=R&&w.includes(R.code);$('#star').setAttribute('aria-pressed',on);$('#star').textContent=on?'★ 관심 기업':'☆ 관심 기업에 넣기'}
+$('#star').onclick=()=>{if(!R)return;let w=W0();w=w.includes(R.code)?w.filter(x=>x!==R.code):w.concat(R.code);saveW(w);star();list()};
+function prevIdx(i,k){const q=R.q;if(k==='qoq')return i-1;const [y,n]=q[i].q.split('Q');const t=(+y-1)+'Q'+n;return q.findIndex(x=>x.q===t)}
+function draw(){list();star();const Q=R.q;if(qi<0||qi>=Q.length)qi=Q.length-1;
+ $('#nm').textContent=R.name;$('#sub').textContent=`${R.code} · DART ${Q.some(r=>r.sep)?'별도':'연결'} 기준 · 단위 억원(1조 이상은 조)`;
  $('#qs').innerHTML=Q.map((x,i)=>`<button aria-pressed="${i===qi}" data-i="${i}">${x.q.slice(2).replace('Q',' ')}Q</button>`).join('');
  $('#qs').onclick=e=>{const b=e.target.closest('button');if(!b)return;qi=+b.dataset.i;draw()};
- cards(R);trend(R);is(R);wf(R);brief(R)}
-function cards(R){const Q=R.q,c=Q[qi],y=Q[prevIdx(qi,'yoy')],p=Q[qi-1];
- const it=[['매출','rev'],['영업이익','op'],['영업이익률','opm'],['순이익','ni']];
- $('#cards').innerHTML=it.map(([t,k])=>{const g=r=>r?(k==='opm'?opm(r):r[k]):null;const v=g(c);
-  let yo,qo;if(k==='opm'){yo=(v!=null&&g(y)!=null)?v-g(y):null;qo=(v!=null&&g(p)!=null)?v-g(p):null}else{yo=PC(v,g(y));qo=PC(v,g(p))}
-  const f=r=>r==null?(k!=='opm'&&v!=null&&g(y)!=null?'흑자·적자 전환':'—'):k==='opm'?((r>0?'+':'')+(r*100).toFixed(1)+'%p'):pct(r);
-  const fq=r=>r==null?'—':k==='opm'?((r>0?'+':'')+(r*100).toFixed(1)+'%p'):pct(r);
-  return `<div class="card"><div class="k">${c.q} ${t}</div><div class="v num">${k==='opm'?(v==null?'—':(v*100).toFixed(1)+'%'):KW(v)}</div><div class="c num"><span class="${cls(yo)}">전년 같은 분기 ${f(yo)}</span><span class="${cls(qo)}">직전 분기 ${fq(qo)}</span></div></div>`}).join('')}
+ mset();cards();trend();is();wf();brief()}
+const MET=()=>[['rev',topName(),'#2b2b28'],['op','영업이익','#d63a26'],['ni','순이익','#6d8f3a'],['opm','영업이익률','#1f5fbf']];
+function mset(){$('#msel').innerHTML=MET().map(([k,t,c])=>`<label><input type="checkbox" data-k="${k}" ${MS.includes(k)?'checked':''}><i style="background:${c}"></i>${t}</label>`).join('');
+ $('#msel').onchange=e=>{const k=e.target.dataset.k;MS=e.target.checked?MS.concat(k):MS.filter(x=>x!==k);if(!MS.length)MS=['op'];trend();mset()}}
+function val(r,k){return k==='rev'?top(r):k==='opm'?(opm(r)==null?null:opm(r)*100):r[k]}
+function cards(){const Q=R.q,c=Q[qi],y=Q[prevIdx(qi,'yoy')],p=Q[qi-1];
+ const it=[[topName(),'rev'],['영업이익','op'],['영업이익률','opm'],['순이익','ni']];
+ $('#cards').innerHTML=it.map(([t,k])=>{const g=r=>r?(k==='opm'?opm(r):k==='rev'?top(r):r[k]):null;const v=g(c);
+  const d=(a,b)=>k==='opm'?((a!=null&&b!=null)?a-b:null):PC(a,b);const yo=d(v,g(y)),qo=d(v,g(p));
+  const f=(r,o)=>r==null?(k!=='opm'&&v!=null&&g(o)!=null?'흑자·적자 전환':'—'):k==='opm'?((r>0?'+':'')+(r*100).toFixed(1)+'%p'):pct(r);
+  return `<div class="card"><div class="k">${c.q} ${t}</div><div class="v num">${k==='opm'?(v==null?'—':(v*100).toFixed(1)+'%'):KW(v)}</div><div class="c num"><span class="${cls(yo)}">전년 같은 분기 ${f(yo,y)}</span><span class="${cls(qo)}">직전 분기 ${f(qo,p)}</span></div></div>`}).join('')}
 function qEnd(q){const [y,n]=q.split('Q');return new Date(+y,(+n)*3,0)}
-function trend(R){const Q=R.q,W=1000,H=320,L=64,Rg=64,T=16,B=40;const t0=new Date(qEnd(Q[0].q).getTime()-92*864e5),t1=new Date(Math.max(qEnd(Q[Q.length-1].q).getTime(),Date.now())+10*864e5);
- const X=d=>L+(d-t0)/(t1-t0)*(W-L-Rg);const val=r=>tk==='opm'?(opm(r)==null?null:opm(r)*100):r[tk];
- const vs=Q.map(val).filter(v=>v!=null);let lo=Math.min(0,...vs),hi=Math.max(0,...vs);if(hi===lo)hi=lo+1;const pad=(hi-lo)*.08;hi+=pad;if(lo<0)lo-=pad;
+function trend(){const Q=R.q,W=1000,H=330,L=64,Rg=64,T=22,B=40;const t0=new Date(qEnd(Q[0].q).getTime()-92*864e5),t1=new Date(Math.max(qEnd(Q[Q.length-1].q).getTime(),Date.now())+10*864e5);
+ const X=d=>L+(d-t0)/(t1-t0)*(W-L-Rg);const amt=MS.filter(k=>k!=='opm'),pctOnly=!amt.length,showOpm=MS.includes('opm');const keys=pctOnly?['opm']:amt;const col=Object.fromEntries(MET().map(m=>[m[0],m[2]]));
+ const vs=Q.flatMap(r=>keys.map(k=>val(r,k))).filter(v=>v!=null);let lo=Math.min(0,...vs),hi=Math.max(0,...vs);if(hi===lo)hi=lo+1;const pad=(hi-lo)*.08;hi+=pad;if(lo<0)lo-=pad;
  const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="12개 분기 추세">`;
- for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;s+=`<line x1="${L}" x2="${W-Rg}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ececE6"/><text x="${L-8}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="#8a8a84">${tk==='opm'?v.toFixed(0)+'%':KW(v)}</text>`}
- s+=`<line x1="${L}" x2="${W-Rg}" y1="${Y(0)}" y2="${Y(0)}" stroke="#999"/>`;
- Q.forEach((r,i)=>{const e=qEnd(r.q),b=new Date(e.getTime()-88*864e5),x0=X(b)+6,x1=X(e)-6,v=val(r);
-  if(v!=null){const y=Y(Math.max(v,0)),h=Math.abs(Y(v)-Y(0));s+=`<rect x="${x0}" y="${y}" width="${x1-x0}" height="${Math.max(h,1)}" rx="2" fill="${i===qi?(v<0?'var(--blue)':'var(--red)'):(v<0?'#9db4dc':'#2b2b28')}" opacity="${i===qi?1:.82}" data-i="${i}" style="cursor:pointer"><title>${r.q} ${tk==='opm'?v.toFixed(1)+'%':KW(v)}</title></rect>`}
-  else s+=`<text x="${(x0+x1)/2}" y="${Y(0)-6}" font-size="11" text-anchor="middle" fill="#b5b5ae">빈칸</text>`;
+ for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;s+=`<line x1="${L}" x2="${W-Rg}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ecece6"/><text x="${L-8}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="#8a8a84">${pctOnly?v.toFixed(0)+'%':KW(v)}</text>`}
+ s+=`<line x1="${L}" x2="${W-Rg}" y1="${Y(0)}" y2="${Y(0)}" stroke="#999"/>`;const op_pts=[];
+ Q.forEach((r,i)=>{const e=qEnd(r.q),b=new Date(e.getTime()-88*864e5),x0=X(b)+5,x1=X(e)-5,bw=(x1-x0)/keys.length;
+  keys.forEach((k,j)=>{const v=val(r,k);if(v==null)return;const y=Y(Math.max(v,0)),h=Math.abs(Y(v)-Y(0));s+=`<rect x="${x0+j*bw+.5}" y="${y}" width="${Math.max(bw-1,1)}" height="${Math.max(h,1)}" rx="1.5" fill="${col[k]}" opacity="${i===qi?1:.55}" data-i="${i}" style="cursor:pointer"><title>${r.q} ${MET().find(m=>m[0]===k)[1]} ${k==='opm'?v.toFixed(1)+'%':KW(v)}</title></rect>`});
+  if(showOpm&&!pctOnly&&opm(r)!=null)op_pts.push([(x0+x1)/2,opm(r)*100,i]);
   s+=`<text x="${(x0+x1)/2}" y="${H-B+18}" font-size="12" text-anchor="middle" fill="${i===qi?'#111':'#8a8a84'}" font-weight="${i===qi?700:400}">${r.q.slice(2)}</text>`});
- const P=R.px.filter(p=>new Date(p[0])>=t0);if(P.length>1){const pv=P.map(p=>p[1]),pl=Math.min(...pv)*.95,ph=Math.max(...pv)*1.03,PY=v=>T+(ph-v)/(ph-pl)*(H-T-B);
+ if(op_pts.length){const ov=op_pts.map(p=>p[1]),ol=Math.min(...ov),oh=Math.max(...ov),OY=v=>T+8+(oh-v)/((oh-ol)||1)*(H-T-B)*.45;s+=`<polyline fill="none" stroke="#1f5fbf" stroke-width="1.6" points="${op_pts.map(p=>p[0]+','+OY(p[1])).join(' ')}"/>`+op_pts.map(p=>`<circle cx="${p[0]}" cy="${OY(p[1])}" r="3" fill="#1f5fbf"/><text x="${p[0]}" y="${OY(p[1])-7}" font-size="11" text-anchor="middle" fill="#1f5fbf">${p[1].toFixed(1)}%</text>`).join('')}
+ const P=(R.px||[]).filter(p=>new Date(p[0])>=t0);if(P.length>1){const pv=P.map(p=>p[1]),pl=Math.min(...pv)*.95,ph=Math.max(...pv)*1.03,PY=v=>T+(ph-v)/(ph-pl)*(H-T-B);
   s+=`<polyline fill="none" stroke="var(--px)" stroke-width="2" points="${P.map(p=>X(new Date(p[0])).toFixed(1)+','+PY(p[1]).toFixed(1)).join(' ')}"/>`;
   for(let k=0;k<=4;k++){const v=pl+(ph-pl)*k/4;s+=`<text x="${W-Rg+8}" y="${PY(v)+4}" font-size="12" fill="var(--px)">${Math.round(v).toLocaleString('ko-KR')}</text>`}}
  Object.entries(R.pre||{}).forEach(([q,d])=>{const dt=new Date(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6));if(dt<t0||dt>t1)return;const x=X(dt);s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--red)" stroke-dasharray="4 4" opacity=".55"><title>${q} 잠정실적 ${d.slice(4,6)}/${d.slice(6)}</title></line>`});
- $('#trend').innerHTML=s+'</svg><p class="small mute" style="margin:4px 0 0">막대를 누르면 그 분기로 바뀝니다. 왼쪽 눈금은 실적, 오른쪽 눈금은 주가(원)입니다.</p>';
+ $('#trend').innerHTML=s+'</svg><p class="small mute" style="margin:4px 0 0">보고 싶은 지표를 여러 개 고를 수 있습니다. 막대를 누르면 그 분기로 바뀝니다. 왼쪽 눈금은 실적, 오른쪽 눈금은 주가(원)'+(op_pts.length?', 파란 선은 영업이익률':'')+'입니다.</p>';
  $('#trend').onclick=e=>{const r=e.target.closest('rect[data-i]');if(r){qi=+r.dataset.i;draw()}}}
-function is(R){const Q=R.q,a=Math.max(0,qi-4),S=Q.slice(a,qi+1);
- const rows=[['매출','rev'],['매출원가','cogs'],['매출총이익','gp'],['판매비와관리비','sga'],['영업이익','op'],['영업이익률','opm'],['세전이익','pbt'],['순이익','ni']];
- const g=(r,k)=>k==='gp'?(r.rev!=null&&r.cogs!=null?r.rev-r.cogs:null):k==='opm'?opm(r):r[k];
- const hasOpex=S.some(r=>r.cogs==null&&r.opex!=null);if(hasOpex)rows.splice(1,0,['영업비용','opex']);
+function rowsFor(S){const fin=S.some(isFin);let rows;
+ if(fin){rows=[];if(S.some(r=>r.rev!=null))rows.push(['영업수익','rev']);FINK.forEach(([k,t])=>{if(S.some(r=>r[k]!=null))rows.push([t,k])});if(S.some(r=>r.opex!=null))rows.push(['영업비용','opex']);rows.push(['영업이익','op'],['세전이익','pbt'],['순이익','ni'])}
+ else{rows=[['매출','rev']];if(S.some(r=>r.cogs!=null))rows.push(['매출원가','cogs'],['매출총이익','gp']);if(S.some(r=>r.sga!=null))rows.push(['판매비와관리비','sga']);if(S.some(r=>r.cogs==null&&r.opex!=null))rows.push(['영업비용','opex']);rows.push(['영업이익','op'],['영업이익률','opm'],['세전이익','pbt'],['순이익','ni'])}
+ return rows}
+function gv(r,k){return k==='gp'?(r.rev!=null&&r.cogs!=null?r.rev-r.cogs:null):k==='opm'?opm(r):r[k]}
+function is(){const Q=R.q,a=Math.max(0,qi-4),S=Q.slice(a,qi+1),rows=rowsFor(Q);
  let h='<table class="num"><thead><tr><th class="l">항목</th>'+S.map((r,i)=>`<th class="${a+i===qi?'sel':''}">${r.q}</th>`).join('')+'</tr></thead><tbody>';
- rows.forEach(([t,k])=>{if(k==='opex'||!S.every(r=>g(r,k)==null)||['rev','op','ni'].includes(k)){h+=`<tr class="${k==='opm'?'sub':''}"><td class="l">${t}</td>`+S.map((r,i)=>{const v=g(r,k);return `<td class="${a+i===qi?'sel':''}">${v==null?'<span class="blank">빈칸</span>':k==='opm'?(v*100).toFixed(1)+'%':KW(v)}</td>`}).join('')+'</tr>'}});
- h+='</tbody></table>';const c=Q[qi];const notes=[];const ms=(c.miss||[]).filter(k=>!(c.opex!=null&&(k==='cogs'||k==='sga')));if(ms.length)notes.push('빈칸: DART 보고서에서 그 항목을 찾지 못함');if(c.chk&&!(c.opex!=null&&c.chk.includes('따로')))notes.push(c.chk);if(c.opex!=null&&c.cogs==null)notes.push('이 회사는 매출원가·판관비를 나누지 않고 영업비용 하나로 공시');
+ rows.forEach(([t,k])=>{h+=`<tr class="${k==='opm'?'sub':''}"><td class="l">${t}</td>`+S.map((r,i)=>{const v=gv(r,k);return `<td class="${a+i===qi?'sel':''}">${v==null?'<span class="blank">빈칸</span>':k==='opm'?(v*100).toFixed(1)+'%':KW(v)}</td>`}).join('')+'</tr>'});
+ h+='</tbody></table>';const c=Q[qi],notes=[];if(c.chk)notes.push(c.chk);if(Q.some(isFin))notes.push('금융사는 돈 버는 방식대로 나눠 보여 줍니다(회사마다 공시 항목이 달라 없는 칸은 비움)');else if(c.opex!=null&&c.cogs==null)notes.push('이 회사는 매출원가·판관비를 나누지 않고 영업비용 하나로 공시');if(rows.some(([t,k])=>gv(c,k)==null))notes.push('빈칸: DART 보고서에서 그 항목을 찾지 못함(지어내지 않음)');
  $('#is').innerHTML=h+(notes.length?`<p class="small mute" style="margin:8px 0 0">${c.q} · ${notes.join(' · ')}</p>`:'')}
-function wf(R){const Q=R.q,c=Q[qi],pi=prevIdx(qi,wk),p=Q[pi];$('#wsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;wk=b.dataset.k;draw()};
+$('#dl').onclick=()=>{const Q=R.q,rows=rowsFor(Q);const L=[['항목',...Q.map(r=>r.q)].join(',')].concat(rows.map(([t,k])=>[t,...Q.map(r=>{const v=gv(r,k);return v==null?'':k==='opm'?(v*100).toFixed(2):v})].join(',')));
+ const b=new Blob(['\ufeff'+L.join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${R.name}_${R.code}_분기실적_억원.csv`;a.click()};
+function wf(){const Q=R.q,c=Q[qi],pi=prevIdx(qi,wk),p=Q[pi];
  $('#wsel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===wk));
- if(!p||c.rev==null||p.rev==null||c.op==null||p.op==null){$('#wf').innerHTML='<p class="mute">비교할 분기 숫자가 없습니다.</p>';$('#calc').innerHTML='';return}
- const m0=p.op/p.rev,scale=(c.rev-p.rev)*m0;let bars,lines;
- if(c.cogs!=null&&p.cogs!=null&&c.sga!=null&&p.sga!=null){const c0=p.cogs/p.rev,c1=c.cogs/c.rev,s0=p.sga/p.rev,s1=c.sga/c.rev;const ce=-c.rev*(c1-c0),se=-c.rev*(s1-s0),ot=(c.op-p.op)-scale-ce-se;
-  bars=[['판매 규모',scale],['원가율',ce],['판관비율',se]];if(Math.abs(ot)>Math.max(1,Math.abs(c.op-p.op)*.02))bars.push(['기타 영업손익',ot]);
-  lines=[`<b>판매 규모</b> = 매출 변화 ${KW(c.rev-p.rev)} × ${p.q} 영업이익률 ${(m0*100).toFixed(1)}% = <b class="${cls(scale)}">${(scale>0?'+':'')+KW(scale)}</b>`,
-   `<b>원가율</b> ${(c0*100).toFixed(1)}% → ${(c1*100).toFixed(1)}% (${((c1-c0)*100>0?'+':'')+((c1-c0)*100).toFixed(2)}%p) × ${c.q} 매출 ${KW(c.rev)} → 원가율이 ${c1>c0?'올라 이익이 줄어듦':'내려 이익이 늘어남'} <b class="${cls(ce)}">${(ce>0?'+':'')+KW(ce)}</b>`,
-   `<b>판관비율</b> ${(s0*100).toFixed(1)}% → ${(s1*100).toFixed(1)}% (${((s1-s0)*100>0?'+':'')+((s1-s0)*100).toFixed(2)}%p) × ${c.q} 매출 ${KW(c.rev)} → 판관비율이 ${s1>s0?'올라 이익이 줄어듦':'내려 이익이 늘어남'} <b class="${cls(se)}">${(se>0?'+':'')+KW(se)}</b>`];
-  if(bars.length>3)lines.push(`<b>기타 영업손익</b>(매출−원가−판관비와 영업이익의 차이 변화) = <b class="${cls(ot)}">${KW(ot)}</b>`)}
- else if(c.opex!=null&&p.opex!=null){const e0=p.opex/p.rev,e1=c.opex/c.rev,ee=-c.rev*(e1-e0),ot=(c.op-p.op)-scale-ee;bars=[['판매 규모',scale],['영업비용률',ee]];if(Math.abs(ot)>Math.max(1,Math.abs(c.op-p.op)*.02))bars.push(['기타',ot]);
-  lines=[`<b>판매 규모</b> = 매출 변화 ${KW(c.rev-p.rev)} × ${p.q} 영업이익률 ${(m0*100).toFixed(1)}% = <b class="${cls(scale)}">${KW(scale)}</b>`,`<b>영업비용률</b> ${(e0*100).toFixed(1)}% → ${(e1*100).toFixed(1)}% = <b class="${cls(ee)}">${KW(ee)}</b> <span class="mute">(이 회사는 원가·판관비를 나눠 공시하지 않아 한 막대로 봅니다)</span>`]}
- else{const ot=(c.op-p.op)-scale;bars=[['판매 규모',scale],['이익률 변화',ot]];lines=[`<b>판매 규모</b> = <b>${KW(scale)}</b>`,`<b>이익률 변화</b> = <b>${KW(ot)}</b> <span class="mute">(원가·판관비 빈칸)</span>`]}
- const W=960,H=300,L=10,B=40,T=22,steps=[['',p.op,'s'],...bars.map(b=>[b[0],b[1],'d']),['',c.op,'s']];let run=0;const pts=[];steps.forEach((s,i)=>{if(s[2]==='s'){pts.push([0,s[1]]);run=s[1]}else{pts.push([run,run+s[1]]);run+=s[1]}});
+ if(!p||c.op==null||p.op==null){$('#wf').innerHTML='<p class="mute">비교할 분기 숫자가 없습니다.</p>';$('#calc').innerHTML='';return}
+ let bars=[],lines=[];const dop=c.op-p.op,add=(n,v,l)=>{bars.push([n,v]);lines.push(`<b>${n}</b> ${l} = <b class="${cls(v)}">${KS(v)}</b>`)};
+ if(isFin(c)||isFin(p)){FINK.forEach(([k,t,sg])=>{if(c[k]!=null&&p[k]!=null){const v=sg>0?c[k]-p[k]:-(Math.abs(c[k])-Math.abs(p[k]));add(t,v,`${KW(sg>0?p[k]:Math.abs(p[k]))} → ${KW(sg>0?c[k]:Math.abs(c[k]))}${sg<0?' (비용이라 늘면 이익이 줄어듦)':''}`)}});
+  const ot=dop-bars.reduce((a,b)=>a+b[1],0);if(Math.abs(ot)>Math.max(1,Math.abs(dop)*.02))add('기타 영업손익',ot,'(위 항목으로 설명되지 않는 나머지)');
+  if(!bars.length)add('영업이익 변화',dop,'(나눌 항목이 공시되지 않음)')}
+ else if(c.rev==null||p.rev==null){add('영업이익 변화',dop,'(매출 빈칸)')}
+ else{const m0=p.op/p.rev,scale=(c.rev-p.rev)*m0;add('판매 규모',scale,`= 매출 변화 ${KS(c.rev-p.rev)} × ${p.q} 영업이익률 ${(m0*100).toFixed(1)}%`);
+  if(c.cogs!=null&&p.cogs!=null&&c.sga!=null&&p.sga!=null){const c0=p.cogs/p.rev,c1=c.cogs/c.rev,s0=p.sga/p.rev,s1=c.sga/c.rev,ce=-c.rev*(c1-c0),se=-c.rev*(s1-s0);
+   add('원가율',ce,`${(c0*100).toFixed(1)}% → ${(c1*100).toFixed(1)}% (${(c1>c0?'+':'')+((c1-c0)*100).toFixed(2)}%p) × ${c.q} 매출 ${KW(c.rev)} → 원가율이 ${c1>c0?'올라 이익이 줄어듦':'내려 이익이 늘어남'}`);
+   add('판관비율',se,`${(s0*100).toFixed(1)}% → ${(s1*100).toFixed(1)}% (${(s1>s0?'+':'')+((s1-s0)*100).toFixed(2)}%p) × ${c.q} 매출 ${KW(c.rev)} → 판관비율이 ${s1>s0?'올라 이익이 줄어듦':'내려 이익이 늘어남'}`)}
+  else if(c.opex!=null&&p.opex!=null){const e0=p.opex/p.rev,e1=c.opex/c.rev,ee=-c.rev*(e1-e0);add('영업비용률',ee,`${(e0*100).toFixed(1)}% → ${(e1*100).toFixed(1)}% (원가·판관비를 나눠 공시하지 않아 한 막대)`)}
+  const ot=dop-bars.reduce((a,b)=>a+b[1],0);if(Math.abs(ot)>Math.max(1,Math.abs(dop)*.02))add('기타 영업손익',ot,'(매출−원가−판관비와 영업이익의 차이 변화)')}
+ const W=960,H=300,L=10,B=40,T=22,steps=[['',p.op,'s'],...bars.map(b=>[b[0],b[1],'d']),['',c.op,'s']];let run=0;const pts=[];steps.forEach(s=>{if(s[2]==='s'){pts.push([0,s[1]]);run=s[1]}else{pts.push([run,run+s[1]]);run+=s[1]}});
  const all=pts.flat();let lo=Math.min(0,...all),hi=Math.max(0,...all);const pd=(hi-lo)*.12||1;hi+=pd;if(lo<0)lo-=pd;const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);const bw=(W-L*2)/steps.length;
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="영업이익 변화 나누기"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#999"/>`;
  steps.forEach((st,i)=>{const [a,b]=pts[i],x=L+i*bw+bw*.16,w=bw*.68,y=Y(Math.max(a,b)),h=Math.max(Math.abs(Y(a)-Y(b)),1);const col=st[2]==='s'?'#2b2b28':st[1]>=0?'var(--red)':'var(--blue)';
   s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col}"/>`;if(i<steps.length-1)s+=`<line x1="${x+w}" x2="${x+bw}" y1="${Y(b)}" y2="${Y(b)}" stroke="#aaa" stroke-dasharray="3 3"/>`;
-  const lab=st[2]==='s'?KW(st[1]):(st[1]>0?'+':'')+KW(st[1]);s+=`<text x="${x+w/2}" y="${y-6}" font-size="12.5" font-weight="700" text-anchor="middle" fill="${st[2]==='s'?'#111':st[1]>=0?'#d63a26':'#1f5fbf'}">${lab}</text>`;
-  const nm=st[2]==='s'?(i===0?p.q:c.q)+' 영업이익':st[0];s+=`<text x="${x+w/2}" y="${H-B+18}" font-size="12" text-anchor="middle" fill="#555">${nm.length>7&&st[2]==='s'?nm.replace(' ','\u00a0'):nm}</text>`});
- $('#wf').innerHTML=s+'</svg>';const sum=bars.reduce((a,b)=>a+b[1],0);
- $('#calc').innerHTML=lines.join('<br>')+`<br><b>합계</b> ${bars.map((b,i)=>(i===0?(b[1]<0?'−':''):(b[1]<0?' − ':' + '))+KW(Math.abs(b[1]))).join('')} = <b>${KW(sum)}</b> = 실제 영업이익 변화 ${KW(p.op)} → ${KW(c.op)} (${KW(c.op-p.op)})`}
-function brief(R){const q=R.q[qi].q;const L=(R.reps||[]).filter(x=>x.q===q).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
- if(!L.length){$('#brief').innerHTML=`<p class="mute">${q} 실적을 다룬 증권사 리뷰가 아직 모이지 않았습니다. (텔레그램으로 들어온 보고서 기준)</p>`;return}
+  s+=`<text x="${x+w/2}" y="${y-6}" font-size="12.5" font-weight="700" text-anchor="middle" fill="${st[2]==='s'?'#111':st[1]>=0?'#d63a26':'#1f5fbf'}">${st[2]==='s'?KW(st[1]):KS(st[1])}</text>`;
+  s+=`<text x="${x+w/2}" y="${H-B+18}" font-size="12" text-anchor="middle" fill="#555">${st[2]==='s'?(i===0?p.q:c.q)+' 영업이익':st[0]}</text>`});
+ $('#wf').innerHTML=s+'</svg>';
+ $('#calc').innerHTML=lines.join('<br>')+`<br><b>합계</b> ${bars.map((b,i)=>(i?(b[1]<0?' − ':' + '):(b[1]<0?'−':''))+KW(Math.abs(b[1]))).join('')} = <b>${KS(dop)}</b> = 실제 영업이익 변화 ${KW(p.op)} → ${KW(c.op)}`}
+$('#wsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;wk=b.dataset.k;wf()};
+function brief(){const q=R.q[qi].q;const L=(R.reps||[]).filter(x=>x.q===q).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+ if(!L.length){$('#brief').innerHTML=`<p class="mute">${q} 실적을 다룬 증권사 리뷰가 없습니다. (텔레그램으로 모은 보고서 기준 · 2026년 10월부터 수집)</p>`;return}
  $('#brief').innerHTML=L.slice(0,8).map(x=>{let tag='';if(x.aop!=null&&x.ac){const r=x.aop/x.ac-1;tag=`<span class="pill ${Math.abs(r)<.03?'f':r>0?'up':'dn'}">영업이익 ${KW(x.aop)} · 시장 기대 ${KW(x.ac)} 대비 ${pct(r)}</span>`}else if(x.aop!=null)tag=`<span class="pill f">영업이익 ${KW(x.aop)}</span>`;
-  return `<div class="rv"><div class="t"><b>${x.b||''}</b>${x.d||''} ${tag}</div><p>${(x.why||'').replace(/</g,'&lt;')}</p>${x.rsn&&x.rsn!==x.why?`<p class="small mute">추정치를 바꾼 이유 — ${x.rsn.replace(/</g,'&lt;')}</p>`:''}${x.u?`<p class="small"><a href="${x.u}" target="_blank" rel="noopener">원문 보기 →</a></p>`:''}</div>`}).join('')}
-document.querySelectorAll('#tsel button').forEach(b=>b.onclick=()=>{tk=b.dataset.k;document.querySelectorAll('#tsel button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
-fetch('dart_q.json?'+Date.now()).then(r=>r.json()).then(j=>{D=j;const m=location.hash.match(/c=(\d{6})/);if(m){const i=D.rows.findIndex(r=>r.code===m[1]);if(i>=0)cur=i}
- $('#rule').textContent='만든 시각 '+D.meta.made+' · '+D.meta.rule;draw()}).catch(()=>{$('#nm').textContent='자료를 불러오지 못했습니다'});
+  return `<div class="rv"><div class="t"><b>${esc(x.b)}</b>${x.d||''} ${tag}</div><p>${esc(x.why)}</p>${x.rsn&&x.rsn!==x.why?`<p class="small mute">추정치를 바꾼 이유 — ${esc(x.rsn)}</p>`:''}${x.u?`<p class="small"><a href="${x.u}" target="_blank" rel="noopener">원문 보기 →</a></p>`:''}</div>`}).join('')}
+// 검색
+let sgi=-1;$('#sq').oninput=()=>{const v=$('#sq').value.trim().toLowerCase();if(!v){$('#sg').hidden=true;return}
+ const hit=IDX.filter(r=>r[1].toLowerCase().includes(v)||r[0].startsWith(v)).slice(0,12);sgi=-1;
+ $('#sg').innerHTML=hit.length?hit.map(r=>`<button data-c="${r[0]}">${esc(r[1])}<small>${r[0]} · ${r[2]?r[2]+'까지':'받는 중'}</small></button>`).join(''):'<p class="small mute" style="padding:8px 14px;margin:0">찾는 종목이 없습니다</p>';$('#sg').hidden=false};
+$('#sq').onkeydown=e=>{const bs=[...$('#sg').querySelectorAll('button')];if(!bs.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sgi=(sgi+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===sgi))}if(e.key==='Enter'){(bs[sgi]||bs[0]).click()}};
+$('#sg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#sg').hidden=true;$('#sq').value='';open_(b.dataset.c)};
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('#sg').hidden=true});
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/c=(\d{6}|[0-9A-Z]{6})/);if(m&&(!R||R.code!==m[1]))open_(m[1])});
+fetch('dart_q/idx.json?'+Date.now()).then(r=>r.json()).then(j=>{IDX=j.rows;META=j.meta;$('#rule').textContent=`종목 ${META.n.toLocaleString()}개 · 만든 시각 ${META.made} · ${META.rule}`;
+ const m=location.hash.match(/c=(\d{6}|[0-9A-Z]{6})/);open_(m?m[1]:(W0()[0]||META.watch[0]))}).catch(()=>{$('#nm').textContent='자료를 불러오지 못했습니다'});
 </script>
 </body>
 </html>
