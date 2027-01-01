@@ -107,7 +107,7 @@ const isFin=r=>!!(r&&r.fin);
 const opm=r=>(r&&r.op!=null&&topv(r))?r.op/topv(r):null;
 function topv(r){if(!r)return null;if(r.rev!=null)return r.rev;if(r.fin){let s=0,n=0;for(const [k,,sg] of FINK)if(sg>0&&r[k]!=null){s+=r[k];n++}return n?s:null}return null}
 const topName=()=>R&&R.q.some(r=>r.rev==null&&r.fin)?'순영업수익':'매출';
-const shard=c=>(parseInt(c.slice(-2),36)%META.ns);
+const shard=c=>{let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))%1000003;return h%META.ns};
 const W0=()=>{let w=META.watch.slice();try{const j=JSON.parse(localStorage.getItem('mydart_watch')||'null');if(Array.isArray(j))w=j}catch(e){}return w};
 function saveW(w){try{localStorage.setItem('mydart_watch',JSON.stringify(w))}catch(e){}}
 const nameOf=c=>{const r=IDX.find(x=>x[0]===c);return r?r[1]:c};
