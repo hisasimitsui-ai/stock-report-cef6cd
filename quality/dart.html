@@ -104,8 +104,8 @@ const esc=t=>(t||'').replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;');
 let IDX=null,META=null,SH={},R=null,qi=-1,wk='yoy',MS=['op'];
 const FINK=[['fnii','순이자이익',1],['ffee','순수수료이익',1],['fins','보험손익',1],['finv','투자손익',1],['fprov','충당금 전입',-1],['fgna','일반관리비',-1]];
 const isFin=r=>!!(r&&r.fin);
-const opm=r=>(r&&r.op!=null&&top(r))?r.op/top(r):null;
-function top(r){if(!r)return null;if(r.rev!=null)return r.rev;if(r.fin){let s=0,n=0;for(const [k,,sg] of FINK)if(sg>0&&r[k]!=null){s+=r[k];n++}return n?s:null}return null}
+const opm=r=>(r&&r.op!=null&&topv(r))?r.op/topv(r):null;
+function topv(r){if(!r)return null;if(r.rev!=null)return r.rev;if(r.fin){let s=0,n=0;for(const [k,,sg] of FINK)if(sg>0&&r[k]!=null){s+=r[k];n++}return n?s:null}return null}
 const topName=()=>R&&R.q.some(r=>r.rev==null&&r.fin)?'순영업수익':'매출';
 const shard=c=>(parseInt(c.slice(-2),36)%META.ns);
 const W0=()=>{let w=META.watch.slice();try{const j=JSON.parse(localStorage.getItem('mydart_watch')||'null');if(Array.isArray(j))w=j}catch(e){}return w};
@@ -127,10 +127,10 @@ function draw(){list();star();const Q=R.q;if(qi<0||qi>=Q.length)qi=Q.length-1;
 const MET=()=>[['rev',topName(),'#2b2b28'],['op','영업이익','#d63a26'],['ni','순이익','#6d8f3a'],['opm','영업이익률','#1f5fbf']];
 function mset(){$('#msel').innerHTML=MET().map(([k,t,c])=>`<label><input type="checkbox" data-k="${k}" ${MS.includes(k)?'checked':''}><i style="background:${c}"></i>${t}</label>`).join('');
  $('#msel').onchange=e=>{const k=e.target.dataset.k;MS=e.target.checked?MS.concat(k):MS.filter(x=>x!==k);if(!MS.length)MS=['op'];trend();mset()}}
-function val(r,k){return k==='rev'?top(r):k==='opm'?(opm(r)==null?null:opm(r)*100):r[k]}
+function val(r,k){return k==='rev'?topv(r):k==='opm'?(opm(r)==null?null:opm(r)*100):r[k]}
 function cards(){const Q=R.q,c=Q[qi],y=Q[prevIdx(qi,'yoy')],p=Q[qi-1];
  const it=[[topName(),'rev'],['영업이익','op'],['영업이익률','opm'],['순이익','ni']];
- $('#cards').innerHTML=it.map(([t,k])=>{const g=r=>r?(k==='opm'?opm(r):k==='rev'?top(r):r[k]):null;const v=g(c);
+ $('#cards').innerHTML=it.map(([t,k])=>{const g=r=>r?(k==='opm'?opm(r):k==='rev'?topv(r):r[k]):null;const v=g(c);
   const d=(a,b)=>k==='opm'?((a!=null&&b!=null)?a-b:null):PC(a,b);const yo=d(v,g(y)),qo=d(v,g(p));
   const f=(r,o)=>r==null?(k!=='opm'&&v!=null&&g(o)!=null?'흑자·적자 전환':'—'):k==='opm'?((r>0?'+':'')+(r*100).toFixed(1)+'%p'):pct(r);
   return `<div class="card"><div class="k">${c.q} ${t}</div><div class="v num">${k==='opm'?(v==null?'—':(v*100).toFixed(1)+'%'):KW(v)}</div><div class="c num"><span class="${cls(yo)}">전년 같은 분기 ${f(yo,y)}</span><span class="${cls(qo)}">직전 분기 ${f(qo,p)}</span></div></div>`}).join('')}
