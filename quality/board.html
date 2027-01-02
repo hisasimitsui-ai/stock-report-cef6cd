@@ -45,7 +45,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard Va
 .th .mv.u{color:var(--red)}.th .mv.d{color:var(--blue)}.th .mv.n{color:#8a5a00;background:#ffe9a8}
 .th .big{font-size:clamp(26px,2.5vw,36px);font-weight:900;letter-spacing:-.02em;line-height:1;text-shadow:0 1px 8px rgba(0,0,0,.15)}
 .th .sub{font-size:12px;opacity:.92;font-weight:600}
-.th svg{position:absolute;left:0;right:0;bottom:0;height:46%;width:100%;opacity:.55;pointer-events:none}
+.th svg{position:absolute;left:0;right:0;bottom:0;height:42%;width:100%;opacity:.5;pointer-events:none;z-index:0}.th>*:not(svg){position:relative;z-index:1}.th .mv,.th .ad{position:absolute}
 .th .ad{position:absolute;right:12px;bottom:10px;font-size:12px;font-weight:800;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 7px}
 .cd .tt{font-size:16.5px;font-weight:800;line-height:1.3;display:flex;gap:8px;align-items:baseline}
 .cd .tt small{font-size:12.5px;font-weight:600;color:var(--mute)}
@@ -130,7 +130,7 @@ function adv(r){const s=r.st||[];if(!anyLive())return '';const u=s.filter(x=>x.r
 function cardHTML(r,i){const v=bigKey(r),mv=MVT[r.mid];
  const tops=(r.st||[]).slice().sort((a,b)=>(b.amt||0)-(a.amt||0)).slice(0,3);
  return `<div class="th" style="background:${heat(v)}"><span class="rk">#${i+1}</span>${mv?`<span class="mv ${mv>0?'u':'d'}">${mv>0?'▲':'▼'}${Math.abs(mv)}</span>`:''}
- <div><div class="big num">${fmtKey(r)}</div><div class="sub">${SORTS.find(s=>s[0]===SORT)[1]}${SORT==='today'?' · '+todayLabel():''}</div></div>${spark(r.hist)}${adv(r)}</div>
+ <div><div class="big num">${fmtKey(r)}</div><div class="sub">${SORT==='today'?todayLabel():SORTS.find(s=>s[0]===SORT)[1]}</div></div>${spark(r.hist)}${adv(r)}</div>
  <div class="tt">${esc(r.mid.replace(/_/g,' '))}<small>${esc(r.big)}</small></div>
  <div class="mt num">${r.n}종목 · 거래대금 ${KW(r.amt)}${r.ax?` <span class="${r.ax>=1.5?'up':''}">(평소 ${r.ax.toFixed(1)}배)</span>`:''}${r.nh?` · 신고가 ${r.nh}`:''}</div>
  <div class="tops">${tops.map(s=>`<span>${esc(s.name)}${stR(r,s)!=null&&Math.abs(s.r)>1e-6?` <b class="${cl(s.r)}">${P(s.r)}</b>`:''}</span>`).join('')}</div>`}
@@ -141,7 +141,7 @@ function render(){if(!D)return;const M=D.meta,F=D.flow||{};
  const bigs=['전체',...[...new Set(D.rows.map(r=>r.big))].sort((a,b)=>D.rows.filter(r=>r.big===b).length-D.rows.filter(r=>r.big===a).length)];
  $('#chips').innerHTML=bigs.map(b=>`<button data-b="${esc(b)}" aria-pressed="${BIG===b}">${esc(b)}</button>`).join('')+`<div class="sortb">${SORTS.map(([k,t])=>`<button data-s="${k}" aria-pressed="${SORT===k}">${t}</button>`).join('')}</div>`;
  // 주도 업종 선반
- const L=(D.lead&&D.lead.top)||[];$('#sh1').innerHTML=BIG==='전체'&&L.length?`<h2>요즘 주도 업종 <span>1개월·3개월 시장 대비, 신고가 근처, 거래대금 비중으로 매긴 순위</span></h2><div class="hs">${L.map((x,i)=>{const r=D.rows.find(y=>y.mid===x.mid);return `<div class="mini" data-mid="${esc(x.mid)}"><div class="t"><span class="rk">${i+1}</span>${esc(x.mid.replace(/_/g,' '))}</div><div class="s">${esc(x.why)}</div>${r?`<div class="r num ${cl(r.mo)}">1개월 ${P(r.mo)}</div>`:''}</div>`}).join('')}</div>`:'';
+ const L=(D.lead&&D.lead.top)||[];$('#sh1').innerHTML=BIG==='전체'&&L.length?`<h2>요즘 주도 업종 <span>1개월·3개월 시장 대비, 신고가 근처, 거래대금 비중으로 매긴 순위</span></h2><div class="hs">${L.map((x,i)=>{const r=D.rows.find(y=>y.mid===x.mid);return `<div class="mini" data-mid="${esc(x.mid)}"><div class="t"><span class="rk">${i+1}</span>${esc(x.mid.replace(/_/g,' '))}</div><div class="s">${esc(x.why)}</div>${r&&Math.abs(r.mo||0)>1e-6?`<div class="r num ${cl(r.mo)}">1개월 ${P(r.mo)}</div>`:`<div class="r num" style="font-size:14px">주도 점수 ${x.score.toFixed(2)}</div>`}</div>`}).join('')}</div>`:'';
  grid();
  const A=(F.amt_st||[]).slice(0,14);$('#sh2').innerHTML=A.length?`<h2>거래대금이 확 늘어난 종목 <span>오늘 거래대금 ÷ 최근 20일 중간값</span></h2><div class="hs">${A.map(s=>`<div class="mini" data-code="${s.code}"><div class="t">${esc(s.name)}</div><div class="s">${esc((s.mid||'').replace(/_/g,' '))} · ${KW(s.amt)}</div><div class="r num up">평소 ${s.ax>=10?Math.round(s.ax):s.ax.toFixed(1)}배</div></div>`).join('')}</div>`:'';
  const N=(F.nh_st||[]).slice(0,20);$('#sh3').innerHTML=N.length?`<h2>52주 신고가 <span>${N.length}종목</span></h2><div class="hs">${N.map(s=>`<div class="mini" data-code="${s.code}"><div class="t">${esc(s.name)}</div><div class="s">${esc((s.mid||'').replace(/_/g,' '))}</div>${Math.abs(s.r)>1e-6?`<div class="r num ${cl(s.r)}">${P(s.r)}</div>`:''}</div>`).join('')}</div>`:'';
