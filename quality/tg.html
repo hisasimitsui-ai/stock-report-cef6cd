@@ -111,7 +111,7 @@ let OPEN=new Set();document.addEventListener('click',e=>{const it=e.target.close
 const GN={kr:'국내',fut:'미국 선물',us:'미국',asia:'아시아',fx:'환율',rate:'금리',cmd:'원자재'};
 function mk(M){if(!M||!M.rows)return;let g='',h='';for(const r of M.rows){if(r.p==null)continue;if(r.g!==g){g=r.g;h+=`<span class="gl">${GN[g]||g}</span>`}
  const dg=r.k==='BTC-USD'?0:r.g==='rate'?3:2,cl=r.c>0?'up':r.c<0?'dn':'',live=r.st==='REGULAR';
- h+=`<div class="c" title="${esc(r.t)} 기준"><span class="n">${live?'<i></i>':''}${esc(r.n)}</span><span class="p num">${r.p.toLocaleString('ko-KR',{minimumFractionDigits:dg,maximumFractionDigits:dg})}${r.g==='rate'?'%':''}</span><span class="r num ${cl}">${r.c==null?'':(r.c>0?'▲':r.c<0?'▼':'')+Math.abs(r.c).toFixed(2)+'%'}</span></div>`}
+ h+=`<div class="c" title="${esc(r.t)} 기준"><span class="n">${live?'<i></i>':''}${esc(r.n)}</span><span class="p num">${r.p.toLocaleString('ko-KR',{minimumFractionDigits:dg,maximumFractionDigits:dg})}${r.g==='rate'?'%':''}</span><span class="r num ${cl}">${r.c==null?'<span class="mute" style="font-weight:400">변동 없음</span>':(r.c>0?'▲':r.c<0?'▼':'')+Math.abs(r.c).toFixed(2)+'%'}</span></div>`}
  $('#mk').innerHTML=h+`<span class="gl" style="background:none;color:var(--mute);font-weight:400">${esc(M.made)} · 초록 점 = 지금 거래 중</span>`}
 async function load(){fetch('mkt.json?'+Date.now()).then(r=>r.json()).then(mk).catch(()=>{});try{const [f,l]=await Promise.all([fetch('tgfeed.json?'+Date.now()).then(r=>r.json()),fetch('live.json?'+Date.now()).then(r=>r.json()).catch(()=>({}))]);F=f;PX=l.px||{};top_();render()}catch(e){$('#kp').textContent='자료를 불러오지 못했습니다'}}
 load();setInterval(load,60000);
