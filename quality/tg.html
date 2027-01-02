@@ -229,7 +229,7 @@ function evCard(e,i,feat){const b=bodyOf(e.rep,e.h)||(e.ds&&bare(e.ds).length>=2
  <div class="tt">${esc(e.h)}</div><div class="mt">${tys.map(([k,v])=>`<span class="ty ${k}">${TYN[k]} ${v}</span>`).join('')}${esc(e.chs[0]||'')}${e.nc>1?` 외 ${e.nc-1}`:''} · ${ago(e.t)}${e.s.length?'<br>'+e.s.slice(0,3).map(c=>`<span class="sc2">${esc(nm(c))}${pxs(c)}</span>`).join(''):''}</div></div>`}
 function itCard(it){const t=(it.a&&it.a.length>it.h.length*.6)?it.a:it.h;const b=bodyOf(it,t)||t;
  return `<div class="cd" data-i="${F.items.indexOf(it)}"><div class="th ${it.c}"><span class="k">${esc(it.ch.slice(0,24))}${STAR.has(it.ch)?'<i>☆</i>':''}</span><span class="tx">${esc(b)}</span>${it.n>1?`<span class="nc">${it.n}개 채널</span>`:''}</div><div class="tt">${esc(t)}</div><div class="mt">${ago(it.t)}${it.s.length?'<br>'+it.s.slice(0,3).map(c=>`<span class="sc2">${esc(nm(c))}${pxs(c)}</span>`).join(''):''}</div></div>`}
-const TABS=[['top','지금 중요'],['analyst','애널리스트'],['break','속보·뉴스'],['market','시황'],['macro','경제·매크로'],['report','리포트'],['stock','종목'],['night','장 마감 뒤 요약'],['chan','채널 관리']];
+const TABS=[['top','지금 중요'],['analyst','애널리스트'],['break','속보·뉴스'],['market','시황'],['macro','경제·매크로'],['report','리포트'],['stock','종목'],['chan','채널 관리']];
 function inCat(e,k){return k==='break'?['break','news','etc'].includes(e.c):e.c===k}
 function chips(E){const cnt={analyst:F.items.filter(it=>CT[it.ch]==='analyst'&&!MUTE.has(it.ch)).length,stock:Object.keys(SK).length};['break','market','macro','report'].forEach(k=>cnt[k]=E.filter(e=>inCat(e,k)).length);
  if(!$('#sq')){$('#chips').innerHTML='<span id="cb" style="display:flex;gap:8px"></span><input id="sq" type="search" placeholder="찾기 (종목·단어·채널)" aria-label="찾기">';$('#sq').oninput=()=>{Q=$('#sq').value.trim();LIM=40;render()}}
@@ -243,9 +243,8 @@ function render(){if(!F)return;const E=evs().filter(match);chips(E);let h='';
  if(TAB==='top'){const T=E.slice(0,10);h+=sec('지금 가장 중요한 10개','여러 채널이 같이 다룬 사건 · 애널리스트 채널 · 관련 종목 · 최신일수록 위로',`<div class="grid">${T.map((e,i)=>evCard(e,i,i===0)).join('')}</div>`);
   const A=F.items.filter(it=>CT[it.ch]==='analyst'&&!MUTE.has(it.ch)&&!FOREIGN.test(it.h)).slice(0,4);h+=sec('애널리스트','증권사·리서치 채널 새 글',`<div class="grid">${A.map(itCard).join('')}</div>`,'analyst');
   for(const [k,t] of [['break','속보·뉴스'],['market','시황'],['macro','경제·매크로'],['report','리포트']]){const L=E.filter(e=>inCat(e,k)&&!T.includes(e)).slice(0,4);if(L.length)h+=sec(t,'',`<div class="grid">${L.map(e=>evCard(e)).join('')}</div>`,k)}
-  const codes=Object.keys(SK).map(c=>[c,(F.hot.find(x=>x[0]===c)||[0,0,0,0,0,0])[5]]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const codes=Object.keys(SK).map(c=>[c,(F.hot.find(x=>x[0]===c)||[0,0,0,0,0,0])[5]]).sort((a,b)=>b[1]-a[1]).slice(0,12);
   if(codes.length)h+=sec('종목','텔레그램에서 많이 언급되는 종목 · 빨간 점 = 언급',`<div class="grid">${codes.map(([c,n24])=>`<div class="sk" data-c="${c}"><div class="n1"><span>${esc(nm(c))}</span>${pxs(c)}</div><div class="n2">${esc(SK[c].b||'')} · 24시간 언급 ${n24||0}건</div>${spark(c,200,54)}</div>`).join('')}</div>`,'stock');
-  const w0=nightWin(),NW=E.filter(e=>kst(e.t)>=w0).sort((a,b)=>b.nc-a.nc||b.sc2-a.sc2).slice(0,4);
   if(NW.length)h+=sec('장 마감 뒤 요약','국내장 마감(15:30) 이후 많이 다룬 사건',`<div class="grid">${NW.map(e=>evCard(e)).join('')}</div>`,'night');
   const S=E.filter(e=>e.star).slice(0,8);if(S.length)h+=sec('☆ 내 채널',`${STAR.size}개 채널`,`<div class="grid">${S.map(e=>evCard(e)).join('')}</div>`,'chan')}
  else if(TAB==='analyst'){const A=F.items.filter(it=>CT[it.ch]==='analyst'&&!MUTE.has(it.ch)&&!FOREIGN.test(it.h)&&(!Q||(it.h+it.x+it.ch).toLowerCase().includes(Q.toLowerCase())));
@@ -300,7 +299,7 @@ $('#tick').addEventListener('click',e=>{const a=e.target.closest('a[data-e]');if
 async function load(){fetch('mkt.json?'+Date.now()).then(r=>r.json()).then(mk).catch(()=>{});
  try{const [f,l,s]=await Promise.all([fetch('tgfeed.json?'+Date.now()).then(r=>r.json()),fetch('live.json?'+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('tgstock.json?'+Date.now()).then(r=>r.json()).catch(()=>({}))]);
   F=f;PX=l.px||{};SK=s;(F.chans||[]).forEach(c=>CT[c[0]]=c[1]);if(!F.ev)F.ev=[];if(!$('#mdl').hidden)return;top_();render()}catch(e){$('#kp').textContent='자료를 불러오지 못했습니다'}}
-const PAGEV='20270102163401';
+const PAGEV='20270102163641';
 // 화면 파일이 새로 올라오면 열려 있는 화면도 스스로 새로고침(브라우저에 남은 옛 화면 방지)
 async function verChk(){try{const t=await fetch('tg.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const PAGEV='(\d+)'/);if(m&&m[1]!==PAGEV&&$('#mdl').hidden)location.reload()}catch(e){}}
 load();setInterval(load,60000);setInterval(verChk,120000);
