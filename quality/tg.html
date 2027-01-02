@@ -126,7 +126,7 @@ let TAB='main',LIM=80;
 const FOREIGN=/[\u0600-\u06FF\u0400-\u04FF\u0E00-\u0E7F]/;
 const inTab=(it,k)=>k==='all'?true:k==='main'?(it.c==='break'||it.n>=2||it.c==='report'||it.c==='macro'&&it.s.length||it.c==='market'):k==='break'?['break','news','etc'].includes(it.c):it.c===k;
 function render(){const q=$('#q').value.trim().toLowerCase();
- const ok=it=>!FOREIGN.test(it.h)&&(!SEL||it.s.includes(SEL))&&(!q||(it.h+' '+it.a+' '+it.ch+' '+(it.x||'')).toLowerCase().includes(q)||it.s.some(c=>nm(c).toLowerCase().includes(q)));
+ const ok=it=>!FOREIGN.test(it.h+' '+it.a)&&(!SEL||it.s.includes(SEL))&&(!q||(it.h+' '+it.a+' '+it.ch+' '+(it.x||'')).toLowerCase().includes(q)||it.s.some(c=>nm(c).toLowerCase().includes(q)));
  const base=F.items.filter(ok);
  $('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${TAB===k}">${t}<span>${base.filter(it=>inTab(it,k)).length}</span></button>`).join('');
  const L=base.filter(it=>inTab(it,TAB));
