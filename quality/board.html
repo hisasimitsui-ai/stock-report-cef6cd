@@ -19,6 +19,23 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard Va
 .kp{display:flex;gap:26px;flex-wrap:wrap;align-items:baseline}.kp div{display:flex;flex-direction:column;line-height:1.2}.kp span{font-size:12.5px;color:var(--mute)}.kp b{font-size:22px}
 .breadth{flex:1 1 280px;max-width:440px}.breadth .bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#ddd}.breadth .bar i{display:block}
 .breadth .lb{display:flex;justify-content:space-between;font-size:12.5px;margin-top:4px}
+.hero2{padding:18px 0 6px}
+.htop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.htop h1{margin:0;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em}
+.htop .stamp{margin-left:auto;font-size:12.5px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{background:#fff;border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.tile .lb{font-size:13px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.tile .v{font-size:clamp(22px,2.2vw,28px);font-weight:900;letter-spacing:-.02em;margin-top:4px;line-height:1.15}
+.tile .s{font-size:13px;font-weight:700;margin-top:2px}
+.tile.u{background:linear-gradient(135deg,#fff,#fdebe7);border-color:#f6cfc7}.tile.d{background:linear-gradient(135deg,#fff,#e8effc);border-color:#cddcf6}
+.tile .ic{font-size:11px;font-weight:800;border-radius:5px;padding:1px 6px;background:#f0f0ea;color:#555}
+.breadth{margin-top:12px;background:#fff;border-radius:14px;padding:12px 16px;border:1px solid var(--line);max-width:none}
+.breadth .bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#e6e6e0;margin-top:8px}.breadth .bar i{display:block;transition:width .6s}
+.breadth .row1{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;gap:8px;flex-wrap:wrap}
+.breadth .row1 .mute{font-weight:500;font-size:12.5px}
+.closed{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#555}.closed b{font-size:12px;background:#ececE6;color:#444;border-radius:6px;padding:2px 8px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.htop .stamp{margin-left:0;width:100%}.tile{padding:12px 14px}}
 /* 칩 줄 */
 .chips{position:sticky;top:62px;z-index:20;background:var(--bg);display:flex;gap:8px;align-items:center;padding:10px 0 12px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -54,7 +71,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard Va
 .cd.flash .th{animation:fl 1.6s ease-out}@keyframes fl{0%{box-shadow:0 0 0 4px #ffd24a}100%{box-shadow:0 0 0 0 rgba(255,210,74,0)}}
 .main2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
 .chat{position:sticky;top:118px;background:#fff;border-radius:14px;display:flex;flex-direction:column;max-height:calc(100vh - 140px);overflow:hidden;border:1px solid var(--line)}
-.chat .ch{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;font-weight:800}
+.chat .ch{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;font-weight:800;font-size:15.5px;background:linear-gradient(90deg,#fff,#fff6f4)}
 .chat .ch .dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:bl 1.3s infinite}
 .chat .ch small{font-weight:500;color:var(--mute);margin-left:auto;font-size:12px}
 .chat .cl{overflow-y:auto;padding:6px 0;display:flex;flex-direction:column}
@@ -106,11 +123,10 @@ html{scroll-padding-top:110px}
 <body>
 <nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html#home" data-k="home">개요</a><a href="board.html" data-k="flow" class="on">업종 흐름</a><a href="index.html#find" data-k="find">종목 찾기</a><a href="index.html#stock" data-k="stock">종목 분석</a><a href="index.html#feed" data-k="feed">리서치</a><a href="dart.html" data-k="dart">나만의 DART</a><a href="tg.html" data-k="tg">텔레그램 전광판</a><form class="gs" action="index.html" onsubmit="event.preventDefault();var v=this.q.value.trim();if(v)location.href='index.html#q='+encodeURIComponent(v)"><input name="q" type="search" placeholder="종목 검색 (이름·코드)" aria-label="종목 검색"></form></div><div class="subin" data-g="home" hidden><a href="index.html#home" data-s="ov">개요</a><a href="feedback.html" data-s="fb">검증 결과 (품질점수 흐름)</a></div><div class="subin" data-g="find" hidden><a href="index.html#find" data-s="ind">업종에서 찾기</a><a href="valuechain.html" data-s="vc">밸류체인에서 찾기</a></div></nav>
 <div class="wrap">
-<div class="hero">
- <h1>업종 흐름 <span class="st" id="st">—</span></h1>
- <div class="kp" id="kp"></div>
+<div class="hero2">
+ <div class="htop"><h1>업종 흐름</h1><span class="st" id="st">—</span><span class="stamp" id="stamp"></span></div>
+ <div class="tiles" id="kp"></div>
  <div class="breadth" id="br"></div>
- <span class="mute" style="font-size:12.5px" id="stamp"></span>
 </div>
 <div class="chips" id="chips"></div>
 <section class="shelf" id="sh1"></section>
@@ -125,7 +141,7 @@ const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[<&>"]/g,c=>(
 const P=(v,d=1)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d)+'%';
 const cl=v=>v>0?'up':v<0?'dn':'';
 const KW=v=>v==null?'—':v>=10000?(v/10000).toFixed(v>=100000?1:2).replace(/\.?0+$/,'')+'조':Math.round(v).toLocaleString('ko-KR')+'억';
-let D=null,BIG='전체',SORT='today',PREV={},MVT={},OPEN=null;
+let MK=null,D=null,BIG='전체',SORT='today',PREV={},MVT={},OPEN=null;
 const SORTS=[['today','오늘'],['w','1주'],['mo','1개월'],['ax','돈 쏠림'],['nh','신고가'],['lead','주도 점수']];
 function heat(v){if(v==null||Math.abs(v)<0.0005)return 'linear-gradient(140deg,#8a8a84,#5c5c57)';const a=Math.min(1,Math.abs(v)/0.04);
  return v>0?`linear-gradient(140deg,hsl(6,${62+30*a}%,${58-18*a}%),hsl(356,${60+30*a}%,${40-14*a}%))`:`linear-gradient(140deg,hsl(216,${55+30*a}%,${58-18*a}%),hsl(224,${60+28*a}%,${38-14*a}%))`}
@@ -151,8 +167,14 @@ function cardHTML(r,i){const v=bigKey(r),mv=MVT[r.mid];
  <div class="tops">${tops.map(s=>`<span>${esc(s.name)}${stR(r,s)!=null&&Math.abs(s.r)>1e-6?` <b class="${cl(s.r)}">${P(s.r)}</b>`:''}</span>`).join('')}</div>`}
 function render(){if(!D)return;const M=D.meta,F=D.flow||{};
  $('#st').textContent=M.status;$('#st').className='st'+(live()?' live':'');$('#stamp').textContent=`${M.stamp} · ${M.updated} 갱신`;
- $('#kp').innerHTML=`<div><span>코스피</span><b class="num ${cl(D.mkt.kospi)}">${P(D.mkt.kospi,2)}</b></div><div><span>코스닥</span><b class="num ${cl(D.mkt.kosdaq)}">${P(D.mkt.kosdaq,2)}</b></div><div><span>거래대금</span><b class="num">${KW(F.amt)}</b></div><div><span>52주 신고가</span><b class="num">${F.nh??'—'}</b></div>`;
- const T=(F.up||0)+(F.down||0)+(F.flat||0)||1;$('#br').innerHTML=anyLive()?`<div class="bar"><i style="width:${F.up/T*100}%;background:var(--red)"></i><i style="width:${F.flat/T*100}%;background:#bdbdb6"></i><i style="width:${F.down/T*100}%;background:var(--blue)"></i></div><div class="lb num"><span class="up">상승 ${F.up}</span><span class="mute">보합 ${F.flat}</span><span class="dn">하락 ${F.down}</span></div>`:'<div class="lb mute">휴장 · 장이 열리면 상승·하락 종목 수가 보입니다</div>';
+ const lv=(MK||{}),ix=k=>(lv.rows||[]).find(r=>r.k===k)||{};const ks=ix('KOSPI'),kq=ix('KOSDAQ'),ft=ix('FUT');
+ const tile=(lb,v,sub,c,ic)=>`<div class="tile ${c||''}"><div class="lb">${lb}${ic?`<span class="ic">${ic}</span>`:''}</div><div class="v num">${v}</div><div class="s num">${sub}</div></div>`;
+ const f2=x=>x==null?'':x.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('#kp').innerHTML=tile('코스피',ks.p?f2(ks.p):`<span class="${cl(D.mkt.kospi)}">${P(D.mkt.kospi,2)}</span>`,ks.p?`<span class="${cl(D.mkt.kospi)}">${D.mkt.kospi>0?'▲':D.mkt.kospi<0?'▼':''} ${P(Math.abs(D.mkt.kospi),2).replace('+','')}</span>`:'',D.mkt.kospi>0?'u':D.mkt.kospi<0?'d':'')
+  +tile('코스닥',kq.p?f2(kq.p):`<span class="${cl(D.mkt.kosdaq)}">${P(D.mkt.kosdaq,2)}</span>`,kq.p?`<span class="${cl(D.mkt.kosdaq)}">${D.mkt.kosdaq>0?'▲':D.mkt.kosdaq<0?'▼':''} ${P(Math.abs(D.mkt.kosdaq),2).replace('+','')}</span>`:'',D.mkt.kosdaq>0?'u':D.mkt.kosdaq<0?'d':'')
+  +tile('거래대금',KW(F.amt),`<span class="mute">거래대금 10억 이상 ${M.n}종목</span>`,'',live()?'지금까지':'')
+  +tile('52주 신고가',`${F.nh??'—'}<span style="font-size:.55em;font-weight:700;margin-left:2px">종목</span>`,ft.p?`<span class="mute">코스피200 선물 ${f2(ft.p)} </span><span class="${cl(ft.c)}">${ft.c!=null?(ft.c>0?'▲':ft.c<0?'▼':'')+Math.abs(ft.c).toFixed(2)+'%':''}</span>`:'','');
+ const T=(F.up||0)+(F.down||0)+(F.flat||0)||1;$('#br').innerHTML=anyLive()?`<div class="row1"><span class="up">상승 ${F.up}</span><span class="mute">보합 ${F.flat}</span><span class="dn">하락 ${F.down}</span></div><div class="bar"><i style="width:${F.up/T*100}%;background:var(--red)"></i><i style="width:${F.flat/T*100}%;background:#c9c9c2"></i><i style="width:${F.down/T*100}%;background:var(--blue)"></i></div>`:`<div class="closed"><b>휴장</b>마지막 거래일 ${todayLabel()} 기준으로 보여 드립니다. 장이 열리면 상승·하락 종목 수가 여기에 나옵니다.</div>`;
  const bigs=['전체',...[...new Set(D.rows.map(r=>r.big))].sort((a,b)=>D.rows.filter(r=>r.big===b).length-D.rows.filter(r=>r.big===a).length)];
  $('#chips').innerHTML=bigs.map(b=>`<button data-b="${esc(b)}" aria-pressed="${BIG===b}">${esc(b)}</button>`).join('')+`<div class="sortb">${SORTS.map(([k,t])=>`<button data-s="${k}" aria-pressed="${SORT===k}">${t}</button>`).join('')}</div>`;
  // 주도 업종 선반
@@ -229,7 +251,7 @@ function cast(){if(!D||!D.flow)return;const S=snap();
  if(!LAST||D.meta.updated!==LAST.u)LAST={s:S,u:D.meta.updated};
  $('#chs').textContent=(live()?'장중 · ':'')+D.meta.updated+' 자료';
  const cl2=$('#cl'),atB=cl2.scrollHeight-cl2.scrollTop-cl2.clientHeight<40;cl2.innerHTML=CAST.map(c=>`<div class="msg"><span class="who ${c.who}">${{a:'시장',b:'상승',c:'하락',d:'돈 흐름',e:'신고가'}[c.who]}</span>${c.txt}</div>`).join('');if(atB||!cl2._s){cl2.scrollTop=cl2.scrollHeight;cl2._s=1}}
-function load(){fetch('board.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;fix();render();cast();if(OPEN)openM(OPEN)}).catch(()=>{$('#st').textContent='불러오기 실패'})}
+function load(){fetch('mkt.json?v='+Date.now()).then(r=>r.json()).then(m=>{MK=m;if(D)render()}).catch(()=>{});fetch('board.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;fix();render();cast();if(OPEN)openM(OPEN)}).catch(()=>{$('#st').textContent='불러오기 실패'})}
 load();setInterval(load,60000);
 </script>
 </body>
