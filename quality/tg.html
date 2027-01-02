@@ -204,9 +204,19 @@ let STAR=LS('tg_star'),MUTE=LS('tg_mute');const SV=(k,S)=>{try{localStorage.setI
 const CT={};
 const nm=c=>(SK[c]&&SK[c].n)||((F.hot.find(x=>x[0]===c)||[])[1])||c;
 const pxs=c=>PX[c]&&PX[c][1]?` <b class="${cl(PX[c][1])}">${PX[c][1]>0?'+':''}${PX[c][1].toFixed(1)}%</b>`:'';
-const JUNK=/면책|disclaimer|투자\s*판단|책임지지|법적\s*책임|구독|follow us|채널\s*바로가기|광고|^#|^출처|^source/i;
+const JUNK=/면책|disclaimer|투자\s*판단|책임지지|법적\s*책임|구독|follow us|채널\s*바로가기|광고|^#|^출처|^source|제보|기사\s*문의|전문\s*(매체|뉴스|미디어)|운영하는|뉴스\s*포털|언론사|무단\s*(전재|배포)|저작권|Copyright|All rights/i;
 const k20=x=>x.replace(/[^0-9A-Za-z가-힣]/g,'').slice(0,18).toLowerCase();
-function bodyOf(it,t){const kt=k20(t||''),kh=k20(it.h);return (it.x||'').split('\n').map(x=>x.replace(/https?:\/\/\S+/g,'').trim()).filter(x=>x.length>3&&!JUNK.test(x)&&k20(x)!==kt&&k20(x)!==kh).join(' ').slice(0,220)||(it.ds&&k20(it.ds)!==kt?it.ds.slice(0,220):'')}
+// 박스 글: 본문에서 '내용이 있는 문장'만 고름 — 채널 서명·해시태그·출처·링크·짧은 꼬리말은 버림
+const SIG=/^[\s✅☑️✔️▶▷☞👉📌🔔📢💡⭐️★☆■□◆◇●○•·\-–—>|#@]*(채널|구독|문의|출처|source|insight|via|by\s|원문|링크|바로가기|텔레그램|telegram|카카오|오픈채팅|유튜브|youtube|블로그|blog|홈페이지|네이버\s*카페|t\.me|Disclaimer|면책)/i;
+const bare=x=>x.replace(/[^0-9A-Za-z가-힣]/g,'');
+function good(x,it,kt,kh){const b=bare(x);if(b.length<14)return false;if(SIG.test(x)||JUNK.test(x))return false;
+ if(/@\w+|#\S+\s+#\S+/.test(x))return false;                                   // 계정·해시태그 줄
+ const cb=bare(it.ch);if(cb.length>=3&&(b.includes(cb.slice(0,6))||cb.includes(b.slice(0,8))))return false;  // 채널 이름이 들어간 서명 줄
+ const kx=k20(x);if(kx===kt||kx===kh)return false;if(kt&&kt.length>10&&kx.slice(0,12)===kt.slice(0,12))return false;
+ return /[가-힣]/.test(x)||b.length>=30}
+function bodyOf(it,t){const kt=k20(t||''),kh=k20(it.h);const L=(it.x||'').split('\n').map(x=>x.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim()).filter(x=>good(x,it,kt,kh));
+ let out='';for(const x of L){if((out+' '+x).length>240)break;out+=(out?' ':'')+x}
+ if(out)return out;if(it.ds&&bare(it.ds).length>=20&&k20(it.ds)!==kt&&!JUNK.test(it.ds))return it.ds.slice(0,240);return ''}
 const FOREIGN=/[\u0600-\u06FF\u0400-\u04FF\u0E00-\u0E7F]/;
 // 사건: 숨긴 채널 빼고 다시 세기, ☆ 채널은 가산
 function evs(){const out=[];for(const e of F.ev){const M=e.m.map(i=>F.items[i]).filter(it=>it&&!MUTE.has(it.ch));if(!M.length)continue;const rep=F.items[e.r];if(FOREIGN.test(e.h))continue;
@@ -214,7 +224,7 @@ function evs(){const out=[];for(const e of F.ev){const M=e.m.map(i=>F.items[i]).
  out.push(Object.assign({},e,{M,nc:Math.max(1,chs.length),chs,star:st,sc2:e.sc+(st?2:0),rep:MUTE.has(rep.ch)?M[0]:rep}))}
  return out.sort((a,b)=>b.sc2-a.sc2)}
 function match(e){if(!Q)return true;const q=Q.toLowerCase();return (e.h+' '+e.ds+' '+e.chs.join(' ')+' '+e.M.map(m=>m.x||'').join(' ')).toLowerCase().includes(q)||e.s.some(c=>nm(c).toLowerCase().includes(q))}
-function evCard(e,i,feat){const b=bodyOf(e.rep,e.h)||e.ds||e.h;const tys=Object.entries(e.ty||{}).filter(([k])=>k!=='retail').sort((a,b)=>b[1]-a[1]).slice(0,2);
+function evCard(e,i,feat){const b=bodyOf(e.rep,e.h)||(e.ds&&bare(e.ds).length>=20&&!JUNK.test(e.ds)?e.ds:'')||e.h;const tys=Object.entries(e.ty||{}).filter(([k])=>k!=='retail').sort((a,b)=>b[1]-a[1]).slice(0,2);
  return `<div class="cd${feat?' feat':''}" data-e="${e.id}"><div class="th ${e.c}"><span class="k">${CGN[e.c]||'뉴스'}${e.star?'<i>☆ 내 채널</i>':''}${e.en?'<i>영문</i>':''}</span><span class="tx">${esc(b)}</span>${e.nc>1?`<span class="nc">${e.nc}개 채널</span>`:''}${i!=null&&i<10&&TAB==='top'?`<span class="rk">${i+1}</span>`:''}</div>
  <div class="tt">${esc(e.h)}</div><div class="mt">${tys.map(([k,v])=>`<span class="ty ${k}">${TYN[k]} ${v}</span>`).join('')}${esc(e.chs[0]||'')}${e.nc>1?` 외 ${e.nc-1}`:''} · ${ago(e.t)}${e.s.length?'<br>'+e.s.slice(0,3).map(c=>`<span class="sc2">${esc(nm(c))}${pxs(c)}</span>`).join(''):''}</div></div>`}
 function itCard(it){const t=(it.a&&it.a.length>it.h.length*.6)?it.a:it.h;const b=bodyOf(it,t)||t;
