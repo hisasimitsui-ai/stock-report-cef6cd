@@ -16,7 +16,7 @@ body{margin:0;background:#f2f2ee;color:var(--ink);font:15px/1.5 "Pretendard Vari
 .kp b{font-size:20px;margin-right:4px}.kp{font-size:13px;color:var(--mute)}
 .live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}
 .tick{background:#1d1d1b;color:#fff;overflow:hidden;white-space:nowrap;font-size:16px;height:46px;display:flex;align-items:center;position:relative}.tick:before{content:'속보';position:absolute;left:0;top:0;bottom:0;z-index:2;background:var(--red);color:#fff;font-weight:800;padding:0 14px;display:flex;align-items:center;font-size:14px;letter-spacing:.05em}
-.tick .tr{display:inline-block;padding-left:70px;animation:mv var(--dur,120s) linear infinite;will-change:transform}.tick:hover .tr{animation-play-state:paused}
+.tick .tr{flex:none;display:inline-block;padding-left:70px;animation:mv var(--dur,120s) linear infinite;will-change:transform}.tick:hover .tr{animation-play-state:paused}
 @keyframes mv{to{transform:translateX(-50%)}}
 .tick a{color:#fff;text-decoration:none;margin-right:42px}.tick a b{color:var(--amber);margin-right:8px;font-weight:700}.tick a i{font-style:normal;color:#9a9a92;font-size:13px;margin-left:8px}.tick a:hover{text-decoration:underline}
 .wrap{max-width:1600px;margin:0 auto;padding:14px max(2vw,12px) 50px}
