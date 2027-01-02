@@ -19,6 +19,11 @@ body{margin:0;background:#f2f2ee;color:var(--ink);font:15px/1.5 "Pretendard Vari
 .tick .tr{flex:none;display:inline-block;padding-left:70px;animation:mv var(--dur,120s) linear infinite;will-change:transform}.tick:hover .tr{animation-play-state:paused}
 @keyframes mv{to{transform:translateX(-50%)}}
 .tick a{color:#fff;text-decoration:none;margin-right:42px}.tick a b{color:var(--amber);margin-right:8px;font-weight:700}.tick a i{font-style:normal;color:#9a9a92;font-size:13px;margin-left:8px}.tick a:hover{text-decoration:underline}
+.mk{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:0;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+.mk .c{flex:none;padding:7px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;line-height:1.25;min-width:118px}
+.mk .c .n{font-size:12px;color:var(--mute);display:flex;gap:5px;align-items:center}.mk .c .n i{width:6px;height:6px;border-radius:50%;background:#19a35a;display:inline-block}
+.mk .c .p{font-size:17px;font-weight:800}.mk .c .r{font-size:13px;font-weight:700}
+.mk .gl{flex:none;display:flex;align-items:center;padding:0 12px;font-size:12px;font-weight:800;color:#fff;background:#4a4a45}
 .wrap{max-width:1600px;margin:0 auto;padding:14px max(2vw,12px) 50px}
 .hot{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:12px}
 .box{background:#fff;border-radius:12px;padding:12px 14px}
@@ -68,6 +73,7 @@ html{scroll-padding-top:110px}
 <nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html#home" data-k="home">개요</a><a href="board.html" data-k="flow">업종 흐름</a><a href="index.html#find" data-k="find">종목 찾기</a><a href="index.html#stock" data-k="stock">종목 분석</a><a href="index.html#feed" data-k="feed">리서치</a><a href="dart.html" data-k="dart">나만의 DART</a><a href="tg.html" data-k="tg" class="on">텔레그램 전광판</a><form class="gs" action="index.html" onsubmit="event.preventDefault();var v=this.q.value.trim();if(v)location.href='index.html#q='+encodeURIComponent(v)"><input name="q" type="search" placeholder="종목 검색 (이름·코드)" aria-label="종목 검색"></form></div><div class="subin" data-g="home" hidden><a href="index.html#home" data-s="ov">개요</a><a href="feedback.html" data-s="fb">검증 결과 (품질점수 흐름)</a></div><div class="subin" data-g="find" hidden><a href="index.html#find" data-s="ind">업종에서 찾기</a><a href="valuechain.html" data-s="vc">밸류체인에서 찾기</a></div></nav>
 <div class="top"><div class="row"><h1><span class="live"></span>텔레그램 전광판</h1><span class="kp" id="kp"></span></div></div>
 <div class="tick" aria-label="최신 속보"><div class="tr" id="tick"></div></div>
+<div class="mk" id="mk" aria-label="주요 지수·선물"></div>
 <div class="wrap">
 <div class="ctl"><input id="q" type="search" placeholder="글 안에서 찾기 (종목·단어·채널)" aria-label="글 찾기"><span id="flt"></span><span class="small mute" id="rule"></span></div>
 <div class="cols" id="cols"></div>
@@ -102,7 +108,12 @@ function top_(){const m=F.meta;$('#kp').innerHTML=`채널 <b class="num">${m.cha
 document.addEventListener('click',e=>{const h=e.target.closest('.it .hd,.it .a');if(h){h.closest('.it').classList.toggle('open');return}const b=e.target.closest('[data-c]');if(!b||!b.closest('#hot,.it'))return;SEL=SEL===b.dataset.c?null:b.dataset.c;top_();render();if(SEL&&b.closest('#hot'))window.scrollTo({top:0,behavior:'smooth'})});
 $('#q').oninput=()=>render();
 let OPEN=new Set();document.addEventListener('click',e=>{const it=e.target.closest('.it');if(it&&it.dataset.u){setTimeout(()=>{it.classList.contains('open')?OPEN.add(it.dataset.u):OPEN.delete(it.dataset.u)},0)}});
-async function load(){try{const [f,l]=await Promise.all([fetch('tgfeed.json?'+Date.now()).then(r=>r.json()),fetch('live.json?'+Date.now()).then(r=>r.json()).catch(()=>({}))]);F=f;PX=l.px||{};top_();render()}catch(e){$('#kp').textContent='자료를 불러오지 못했습니다'}}
+const GN={kr:'국내',fut:'미국 선물',us:'미국',asia:'아시아',fx:'환율',rate:'금리',cmd:'원자재'};
+function mk(M){if(!M||!M.rows)return;let g='',h='';for(const r of M.rows){if(r.p==null)continue;if(r.g!==g){g=r.g;h+=`<span class="gl">${GN[g]||g}</span>`}
+ const dg=r.k==='BTC-USD'?0:r.g==='rate'?3:2,cl=r.c>0?'up':r.c<0?'dn':'',live=r.st==='REGULAR';
+ h+=`<div class="c" title="${esc(r.t)} 기준"><span class="n">${live?'<i></i>':''}${esc(r.n)}</span><span class="p num">${r.p.toLocaleString('ko-KR',{minimumFractionDigits:dg,maximumFractionDigits:dg})}${r.g==='rate'?'%':''}</span><span class="r num ${cl}">${r.c==null?'':(r.c>0?'▲':r.c<0?'▼':'')+Math.abs(r.c).toFixed(2)+'%'}</span></div>`}
+ $('#mk').innerHTML=h+`<span class="gl" style="background:none;color:var(--mute);font-weight:400">${esc(M.made)} · 초록 점 = 지금 거래 중</span>`}
+async function load(){fetch('mkt.json?'+Date.now()).then(r=>r.json()).then(mk).catch(()=>{});try{const [f,l]=await Promise.all([fetch('tgfeed.json?'+Date.now()).then(r=>r.json()),fetch('live.json?'+Date.now()).then(r=>r.json()).catch(()=>({}))]);F=f;PX=l.px||{};top_();render()}catch(e){$('#kp').textContent='자료를 불러오지 못했습니다'}}
 load();setInterval(load,60000);
 </script>
 </body>
