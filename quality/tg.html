@@ -241,9 +241,13 @@ function spark(code,w,h){const S=SK[code];if(!S||!S.px||S.px.length<2)return '';
  const mm=S.m||{},mxm=Math.max(1,...Object.values(mm));P.forEach((p,i)=>{const c=mm[p[0]];if(c)s+=`<circle cx="${X(i)}" cy="${Y(p[1])}" r="${2+4*Math.sqrt(c/mxm)}" fill="#d63a26" fill-opacity=".75"><title>${p[0]} 언급 ${c}건</title></circle>`});return s+'</svg>'}
 function render(){if(!F)return;const E=evs().filter(match);chips(E);let h='';
  if(TAB==='top'){const T=E.slice(0,10);h+=sec('지금 가장 중요한 10개','여러 채널이 같이 다룬 사건 · 애널리스트 채널 · 관련 종목 · 최신일수록 위로',`<div class="grid">${T.map((e,i)=>evCard(e,i,i===0)).join('')}</div>`);
-  const S=E.filter(e=>e.star).slice(0,8);if(S.length)h+=sec('☆ 내 채널',`${STAR.size}개 채널`,`<div class="grid">${S.map(e=>evCard(e)).join('')}</div>`);
-  const A=F.items.filter(it=>CT[it.ch]==='analyst'&&!MUTE.has(it.ch)&&!FOREIGN.test(it.h)).slice(0,8);h+=sec('애널리스트 채널 새 글','증권사·리서치 채널만',`<div class="grid">${A.map(itCard).join('')}</div>`,'analyst');
-  for(const [k,t] of [['break','속보·뉴스'],['macro','경제·매크로'],['market','시황'],['report','리포트']]){const L=E.filter(e=>inCat(e,k)&&!T.includes(e)).slice(0,4);if(L.length)h+=sec(t,'',`<div class="grid">${L.map(e=>evCard(e)).join('')}</div>`,k)}}
+  const A=F.items.filter(it=>CT[it.ch]==='analyst'&&!MUTE.has(it.ch)&&!FOREIGN.test(it.h)).slice(0,4);h+=sec('애널리스트','증권사·리서치 채널 새 글',`<div class="grid">${A.map(itCard).join('')}</div>`,'analyst');
+  for(const [k,t] of [['break','속보·뉴스'],['market','시황'],['macro','경제·매크로'],['report','리포트']]){const L=E.filter(e=>inCat(e,k)&&!T.includes(e)).slice(0,4);if(L.length)h+=sec(t,'',`<div class="grid">${L.map(e=>evCard(e)).join('')}</div>`,k)}
+  const codes=Object.keys(SK).map(c=>[c,(F.hot.find(x=>x[0]===c)||[0,0,0,0,0,0])[5]]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  if(codes.length)h+=sec('종목','텔레그램에서 많이 언급되는 종목 · 빨간 점 = 언급',`<div class="grid">${codes.map(([c,n24])=>`<div class="sk" data-c="${c}"><div class="n1"><span>${esc(nm(c))}</span>${pxs(c)}</div><div class="n2">${esc(SK[c].b||'')} · 24시간 언급 ${n24||0}건</div>${spark(c,200,54)}</div>`).join('')}</div>`,'stock');
+  const w0=nightWin(),NW=E.filter(e=>kst(e.t)>=w0).sort((a,b)=>b.nc-a.nc||b.sc2-a.sc2).slice(0,4);
+  if(NW.length)h+=sec('장 마감 뒤 요약','국내장 마감(15:30) 이후 많이 다룬 사건',`<div class="grid">${NW.map(e=>evCard(e)).join('')}</div>`,'night');
+  const S=E.filter(e=>e.star).slice(0,8);if(S.length)h+=sec('☆ 내 채널',`${STAR.size}개 채널`,`<div class="grid">${S.map(e=>evCard(e)).join('')}</div>`,'chan')}
  else if(TAB==='analyst'){const A=F.items.filter(it=>CT[it.ch]==='analyst'&&!MUTE.has(it.ch)&&!FOREIGN.test(it.h)&&(!Q||(it.h+it.x+it.ch).toLowerCase().includes(Q.toLowerCase())));
   h+=sec('애널리스트 채널',`${Object.values(CT).filter(t=>t==='analyst').length}개 채널의 글만 · 최신순`,`<div class="grid">${A.slice(0,LIM).map(itCard).join('')}</div>`+(A.length>LIM?`<button class="more" id="more" style="display:block;margin:18px auto;font:inherit;font-weight:700;padding:10px 26px;border:1px solid #ccc;border-radius:99px;background:#fff;cursor:pointer">더 보기</button>`:''))}
  else if(TAB==='stock'){const codes=Object.keys(SK).map(c=>[c,(F.hot.find(x=>x[0]===c)||[0,0,0,0,0,0])[5]]).sort((a,b)=>b[1]-a[1]).filter(([c])=>!Q||nm(c).includes(Q));
@@ -296,7 +300,7 @@ $('#tick').addEventListener('click',e=>{const a=e.target.closest('a[data-e]');if
 async function load(){fetch('mkt.json?'+Date.now()).then(r=>r.json()).then(mk).catch(()=>{});
  try{const [f,l,s]=await Promise.all([fetch('tgfeed.json?'+Date.now()).then(r=>r.json()),fetch('live.json?'+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('tgstock.json?'+Date.now()).then(r=>r.json()).catch(()=>({}))]);
   F=f;PX=l.px||{};SK=s;(F.chans||[]).forEach(c=>CT[c[0]]=c[1]);if(!F.ev)F.ev=[];if(!$('#mdl').hidden)return;top_();render()}catch(e){$('#kp').textContent='자료를 불러오지 못했습니다'}}
-const PAGEV='20270102155902';
+const PAGEV='20270102163401';
 // 화면 파일이 새로 올라오면 열려 있는 화면도 스스로 새로고침(브라우저에 남은 옛 화면 방지)
 async function verChk(){try{const t=await fetch('tg.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const PAGEV='(\d+)'/);if(m&&m[1]!==PAGEV&&$('#mdl').hidden)location.reload()}catch(e){}}
 load();setInterval(load,60000);setInterval(verChk,120000);
