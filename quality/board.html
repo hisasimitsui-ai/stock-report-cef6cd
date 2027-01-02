@@ -199,20 +199,21 @@ document.addEventListener('click',e=>{const c=e.target.closest('.cd,.mini[data-m
 let CAST=[],LAST=null;
 const nmI=m=>m.replace(/_/g,' ');
 const L1=m=>`<span class="lk" data-mid="${esc(m)}">${esc(nmI(m))}</span>`;
-function say(who,txt,t){CAST.unshift({who,txt,t:t||tnow()});CAST=CAST.slice(0,60)}
+function say(who,txt,t){CAST.push({who,txt,t:t||tnow()});CAST=CAST.slice(-60)}
+const JS=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)};
 function tnow(){const d=new Date(Date.now()+9*36e5);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')}
 function snap(){const R=D.rows.filter(r=>today(r)!=null).slice().sort((a,b)=>today(b)-today(a));const rk={};R.forEach((r,i)=>rk[r.mid]=i+1);
  return {rk,R,v:Object.fromEntries(D.rows.map(r=>[r.mid,today(r)])),ax:Object.fromEntries(D.rows.map(r=>[r.mid,r.ax||0])),nh:Object.fromEntries(D.rows.map(r=>[r.mid,r.nh||0])),up:D.flow.up,dn:D.flow.down,ks:D.mkt.kospi,kq:D.mkt.kosdaq}}
 function opening(S){const F=D.flow,lv=anyLive(),R=S.R,n=R.length;
  if(!lv){say('a',`오늘은 휴장입니다. 마지막 거래일 <b>${todayLabel()}</b> 기준으로 전해 드립니다.`);}
  else say('a',`${live()?'현재':'오늘'} 코스피 <b class="${cl(D.mkt.kospi)}">${P(D.mkt.kospi,2)}</b>, 코스닥 <b class="${cl(D.mkt.kosdaq)}">${P(D.mkt.kosdaq,2)}</b>. 오르는 종목 <b class="up">${F.up}</b>, 내리는 종목 <b class="dn">${F.down}</b>${F.up>F.down*1.5?' — 오르는 쪽이 확실히 많습니다.':F.down>F.up*1.5?' — 내리는 종목이 훨씬 많은 약한 장입니다.':'입니다.'}`);
- if(n)say('b',`선두는 ${L1(R[0].mid)} <b class="${cl(today(R[0]))}">${P(today(R[0]),2)}</b>! 2위 ${L1(R[1].mid)} ${P(today(R[1]),2)}, 3위 ${L1(R[2].mid)} ${P(today(R[2]),2)}가 뒤를 쫓습니다.`);
+ if(n)say('b',`선두는 ${L1(R[0].mid)} <b class="${cl(today(R[0]))}">${P(today(R[0]),2)}</b>! 2위 ${L1(R[1].mid)} ${P(today(R[1]),2)}, 3위 ${L1(R[2].mid)} ${P(today(R[2]),2)} 순서입니다.`);
  if(n>3)say('c',`가장 힘이 없는 곳은 ${L1(R[n-1].mid)} <b class="${cl(today(R[n-1]))}">${P(today(R[n-1]),2)}</b>, 그다음 ${L1(R[n-2].mid)} ${P(today(R[n-2]),2)}.`);
  const A=D.rows.filter(r=>r.ax).sort((a,b)=>b.ax-a.ax);if(A.length&&A[0].ax>=1.5)say('d',`돈이 가장 몰리는 곳은 ${L1(A[0].mid)} — 거래대금이 평소의 <b>${A[0].ax.toFixed(1)}배</b>${A[1]&&A[1].ax>=1.5?`, 이어서 ${L1(A[1].mid)} ${A[1].ax.toFixed(1)}배`:''}.`);
  const N=D.rows.filter(r=>r.nh).sort((a,b)=>b.nh-a.nh);if(F.nh)say('e',`52주 신고가 <b>${F.nh}종목</b>${N.length?`, 가장 많이 나온 업종은 ${L1(N[0].mid)} ${N[0].nh}개`:''}.`);
- const W=D.rows.filter(r=>r.w!=null).sort((a,b)=>b.w-a.w);if(W.length)say('a',`한 주로 넓혀 보면 ${L1(W[0].mid)} <b class="${cl(W[0].w)}">${P(W[0].w)}</b>가 가장 강했습니다.`)}
+ const W=D.rows.filter(r=>r.w!=null).sort((a,b)=>b.w-a.w);if(W.length)say('a',`한 주로 넓혀 보면 ${L1(W[0].mid)} 업종이 <b class="${cl(W[0].w)}">${P(W[0].w)}</b>로 가장 강했습니다.`)}
 function diff(A,B){const out=[];
- if(B.R[0]&&A.R[0]&&B.R[0].mid!==A.R[0].mid)say('b',`<b>선두 교체!</b> ${L1(B.R[0].mid)}가 ${L1(A.R[0].mid)}를 밀어내고 1위로 올라섭니다 (${P(B.v[B.R[0].mid],2)}).`);
+ if(B.R[0]&&A.R[0]&&B.R[0].mid!==A.R[0].mid)say('b',`<b>선두 교체!</b> ${L1(B.R[0].mid)}${JS(nmI(B.R[0].mid),'이','가').slice(-1)} ${L1(A.R[0].mid)}${JS(nmI(A.R[0].mid),'을','를').slice(-1)} 밀어내고 1위로 올라섭니다 (${P(B.v[B.R[0].mid],2)}).`);
  const mv=B.R.slice(0,25).map(r=>[r.mid,(A.rk[r.mid]||99)-B.rk[r.mid]]).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,2);
  mv.forEach(([m,k])=>say('b',`${L1(m)} 업종이 <b>${k}계단</b> 뛰어올라 ${B.rk[m]}위! (${P(A.v[m],2)} → <b class="${cl(B.v[m])}">${P(B.v[m],2)}</b>)`));
  const dn=Object.keys(B.v).filter(m=>A.v[m]!=null&&B.v[m]!=null&&B.v[m]-A.v[m]<=-0.005).sort((a,b)=>(B.v[a]-A.v[a])-(B.v[b]-A.v[b])).slice(0,1);
@@ -227,7 +228,7 @@ function cast(){if(!D||!D.flow)return;const S=snap();
  if(!LAST)opening(S);else if(D.meta.updated!==LAST.u)diff(LAST.s,S);
  if(!LAST||D.meta.updated!==LAST.u)LAST={s:S,u:D.meta.updated};
  $('#chs').textContent=(live()?'장중 · ':'')+D.meta.updated+' 자료';
- $('#cl').innerHTML=CAST.map(c=>`<div class="msg"><span class="tm">${c.t}</span><span class="who ${c.who}">${{a:'시장',b:'상승',c:'하락',d:'돈 흐름',e:'신고가'}[c.who]}</span>${c.txt}</div>`).join('')}
+ const cl2=$('#cl'),atB=cl2.scrollHeight-cl2.scrollTop-cl2.clientHeight<40;cl2.innerHTML=CAST.map(c=>`<div class="msg"><span class="tm">${c.t}</span><span class="who ${c.who}">${{a:'시장',b:'상승',c:'하락',d:'돈 흐름',e:'신고가'}[c.who]}</span>${c.txt}</div>`).join('');if(atB||!cl2._s){cl2.scrollTop=cl2.scrollHeight;cl2._s=1}}
 function load(){fetch('board.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;fix();render();cast();if(OPEN)openM(OPEN)}).catch(()=>{$('#st').textContent='불러오기 실패'})}
 load();setInterval(load,60000);
 </script>
