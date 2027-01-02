@@ -137,7 +137,7 @@ html{scroll-padding-top:110px}
 .cd:hover .th{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.16)}
 .cd .th .k{font-size:12.5px;font-weight:800;letter-spacing:.03em;display:flex;gap:6px;align-items:center}
 .cd .th .k i{font-style:normal;background:rgba(255,255,255,.22);border-radius:5px;padding:0 6px;font-size:11.5px}
-.cd .th .tx{font-size:14.5px;line-height:1.5;opacity:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cd .th .tx{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.45;opacity:.97;overflow:hidden;margin:6px 2px 2px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}.cd .th .tx.long{justify-content:flex-start;text-align:left;font-weight:500}
 .cd .th .nc{position:absolute;right:11px;top:11px;background:#fff;color:#7a4400;font-size:12px;font-weight:900;padding:2px 8px;border-radius:6px}
 .cd .th .rk{position:absolute;left:-2px;bottom:-14px;font-size:64px;font-weight:900;opacity:.16;line-height:1}
 .cd .tt{font-size:16.5px;font-weight:800;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.01em}
@@ -147,7 +147,7 @@ html{scroll-padding-top:110px}
 .ty.analyst{background:#e2f4e8;color:#17693a}.ty.news{background:#eceae4;color:#4a4a45}.ty.foreign{background:#e3ecfa;color:#1f4f9f}.ty.retail{background:#f3e9fb;color:#6a2fa0}.ty.coin{background:#fff1cc;color:#7a5200}
 .sc2{display:inline-block;font-size:12px;border:1px solid #d9d9d2;border-radius:5px;padding:0 6px;margin:3px 4px 0 0;color:var(--ink);background:#fff}
 .th.break{background:linear-gradient(135deg,#d63a26,#8e1f12)}.th.news,.th.etc{background:linear-gradient(135deg,#5c5c56,#2c2c29)}.th.market{background:linear-gradient(135deg,#2f6fd6,#163f86)}.th.macro{background:linear-gradient(135deg,#e39b00,#9a5a00)}.th.report{background:linear-gradient(135deg,#1f9a55,#0f5a31)}.th.stock{background:linear-gradient(135deg,#8a4fd0,#4d2390)}
-.feat{grid-column:span 2;grid-row:span 2}.feat .th{aspect-ratio:auto;flex:1;min-height:260px}.feat .th .tx{font-size:17px;-webkit-line-clamp:6}.feat .tt{font-size:21px}
+.feat{grid-column:span 2;grid-row:span 2}.feat .th{aspect-ratio:auto;flex:1;min-height:260px}.feat .th .tx{}.feat .tt{font-size:21px}
 /* 종목 */
 .sk{background:#fff;border-radius:14px;padding:13px 15px;cursor:pointer;border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;transition:transform .15s}.sk:hover{transform:translateY(-2px);border-color:#bbb}
 .sk .n1{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:16px}.sk .n2{font-size:12.5px;color:var(--mute)}
@@ -177,7 +177,7 @@ html{scroll-padding-top:110px}
 </style>
 </head>
 <body>
-<nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html#home" data-k="home">개요</a><a href="board.html" data-k="flow">업종 흐름</a><a href="index.html#find" data-k="find">종목 찾기</a><a href="index.html#stock" data-k="stock">종목 분석</a><a href="index.html#feed" data-k="feed">리서치</a><a href="dart.html" data-k="dart">나만의 DART</a><a href="tg.html" data-k="tg" class="on">텔레그램 전광판</a><form class="gs" action="index.html" onsubmit="event.preventDefault();var v=this.q.value.trim();if(v)location.href='index.html#q='+encodeURIComponent(v)"><input name="q" type="search" placeholder="종목 검색 (이름·코드)" aria-label="종목 검색"></form></div><div class="subin" data-g="home" hidden><a href="index.html#home" data-s="ov">개요</a><a href="feedback.html" data-s="fb">검증 결과 (품질점수 흐름)</a></div><div class="subin" data-g="find" hidden><a href="index.html#find" data-s="ind">업종에서 찾기</a><a href="valuechain.html" data-s="vc">밸류체인에서 찾기</a></div></nav>
+<nav id="cat" aria-label="페이지"><div class="catin"><a href="index.html#home" data-k="home">개요</a><a href="tg.html" data-k="tg" class="on">텔레그램 전광판</a><a href="board.html" data-k="flow">업종 흐름</a><a href="index.html#find" data-k="find">종목 찾기</a><a href="index.html#stock" data-k="stock">종목 분석</a><a href="index.html#feed" data-k="feed">리서치</a><a href="dart.html" data-k="dart">나만의 DART</a><form class="gs" action="index.html" onsubmit="event.preventDefault();var v=this.q.value.trim();if(v)location.href='index.html#q='+encodeURIComponent(v)"><input name="q" type="search" placeholder="종목 검색 (이름·코드)" aria-label="종목 검색"></form></div><div class="subin" data-g="home" hidden><a href="index.html#home" data-s="ov">개요</a><a href="feedback.html" data-s="fb">검증 결과 (품질점수 흐름)</a></div><div class="subin" data-g="find" hidden><a href="index.html#find" data-s="ind">업종에서 찾기</a><a href="valuechain.html" data-s="vc">밸류체인에서 찾기</a></div></nav>
 <div class="top"><div class="row"><h1><span class="live"></span>텔레그램 전광판</h1><span class="kp" id="kp"></span></div></div>
 <div class="tick" aria-label="최신 속보"><div class="tr" id="tick"></div></div>
 <div class="mk" id="mk" aria-label="주요 지수·선물"></div>
@@ -242,7 +242,13 @@ function render(){if(!F)return;const E=evs().filter(match);chips(E);let h='';
   const kd=new Date(w0.getTime()+9*36e5);h+=sec('장 마감 뒤 요약',`${kd.getUTCMonth()+1}/${kd.getUTCDate()} 15:30 이후 · 많이 다룬 사건 순 · 방송 준비용`,`${top.length?`<p style="margin:0 0 14px">${top.map(([c,v])=>`<span class="sc2" data-c="${c}" style="cursor:pointer;font-size:13.5px;padding:2px 9px">${esc(nm(c))} ${v}${pxs(c)}</span>`).join('')}</p>`:''}<div class="grid">${W.slice(0,20).map((e,i)=>evCard(e,null,i===0)).join('')}</div>`)}
  else if(TAB==='chan'){const G={};F.chans.forEach(c=>(G[c[1]]=G[c[1]]||[]).push(c));h+=sec('채널 관리','☆ = 내 채널(위로 올리고 따로 모아 봄) · 🔇 = 숨기기 · 이 기기에만 저장',['analyst','news','foreign','retail','coin'].filter(t=>G[t]).map(t=>`<div class="chg"><h3>${TYN[t]} <span class="mute" style="font-size:13px;font-weight:400">${G[t].length}개</span></h3>${G[t].map(c=>`<div class="chr${MUTE.has(c[0])?' muted':''}" data-ch="${esc(c[0])}"><span class="nm2">${esc(c[0])}</span><span class="c2">24시간 ${c[2]} · 7일 ${c[3]}</span><button class="st" aria-pressed="${STAR.has(c[0])}">☆</button><button class="mu" aria-pressed="${MUTE.has(c[0])}">🔇</button></div>`).join('')}</div>`).join(''))}
  else{const L=E.filter(e=>inCat(e,TAB));h+=sec(TABS.find(t=>t[0]===TAB)[1],`사건 ${L.length}개 · 중요한 순`,`<div class="grid">${L.slice(0,LIM).map(e=>evCard(e)).join('')}</div>`+(L.length>LIM?`<button class="more" id="more" style="display:block;margin:18px auto;font:inherit;font-weight:700;padding:10px 26px;border:1px solid #ccc;border-radius:99px;background:#fff;cursor:pointer">더 보기</button>`:''))}
- $('#view').innerHTML=h;$('#rule').textContent=(F.meta.ev_rule||'')+' · '+F.meta.rule}
+ $('#view').innerHTML=h;requestAnimationFrame(fitAll);$('#rule').textContent=(F.meta.ev_rule||'')+' · '+F.meta.rule}
+
+// 박스 안 글씨: 짧으면 크게 가운데, 길면 박스 안에 다 들어가게 줄임
+function fitAll(){document.querySelectorAll('.cd .th .tx').forEach(el=>{const feat=!!el.closest('.feat');let hi=feat?34:24,lo=10.5;const len=el.textContent.length;
+ el.classList.toggle('long',len>60);el.style.fontSize=hi+'px';if(el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1)return;
+ for(let k=0;k<7;k++){const m=(hi+lo)/2;el.style.fontSize=m+'px';if(el.scrollHeight<=el.clientHeight+1)lo=m;else hi=m}el.style.fontSize=lo+'px'})}
+window.addEventListener('resize',()=>{clearTimeout(window._ft);window._ft=setTimeout(fitAll,150)});
 function head(bg,k,t,mm){return `<div class="mhd" style="background:${bg}"><button class="x" id="mx" aria-label="닫기">×</button><div class="k">${k}</div><h3>${esc(t)}</h3><div class="mm">${mm}</div></div>`}
 function itRow(it,open){return `<div class="ti${open?' open':''}"><div class="a1"><span class="ty ${CT[it.ch]||'retail'}" style="font-size:11px;font-weight:800;border-radius:4px;padding:0 5px">${TYN[CT[it.ch]]||''}</span><b>${esc(it.ch)}</b>· ${ago(it.t)} (${hm(it.t)})</div><div class="h2">${esc((it.a&&it.a.length>it.h.length*.6)?it.a:it.h)}</div><div class="x2">${lk(esc(it.x||it.h))}</div><div class="lnk"><a href="${esc(it.u)}" target="_blank" rel="noopener">텔레그램 원문</a>${it.au?`<a href="${esc(it.au)}" target="_blank" rel="noopener">기사 원문</a>`:''}</div></div>`}
 function stks(S){return S.length?`<div class="stk">${S.map(c=>`<span data-c="${c}">${esc(nm(c))}${pxs(c)} · 차트·언급 보기</span>`).join('')}</div>`:''}
