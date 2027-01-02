@@ -121,7 +121,9 @@ const anyLive=()=>D.rows.some(r=>Math.abs(r.live||0)>1e-6);
 const today=r=>anyLive()?r.live:(r.hist&&r.hist.length?r.hist[r.hist.length-1]:null);
 const todayLabel=()=>anyLive()?(live()?'지금':'오늘'):(D.meta.days?D.meta.days[D.meta.days.length-1]:'최근')+' 종가';
 const stR=(r,s)=>anyLive()?s.r:null;
-function key(r){return SORT==='today'?today(r):SORT==='nh'?r.nh+(today(r)||0)/100:r[SORT]}
+// 휴장일엔 board.json의 1주·1개월이 0으로 와서 최근 10거래일로 1주를 다시 계산, 1개월은 비움
+function fix(){if(anyLive())return;D.rows.forEach(r=>{const h=r.hist||[];if(Math.abs(r.w||0)<1e-9&&h.length>=5){r.w=h.slice(-5).reduce((a,v)=>a*(1+(v||0)),1)-1}if(Math.abs(r.mo||0)<1e-9)r.mo=null})}
+function key(r){return SORT==='today'?today(r):SORT==='nh'?r.nh+(today(r)||0)/100:(r[SORT]??null)}
 function fmtKey(r){return SORT==='today'?P(today(r),2):SORT==='w'?P(r.w):SORT==='mo'?P(r.mo):SORT==='ax'?(r.ax==null?'—':r.ax.toFixed(1)+'배'):SORT==='nh'?r.nh+'개':(r.lead==null?'—':r.lead.toFixed(2))}
 function bigKey(r){return SORT==='today'?today(r):SORT==='w'?r.w:SORT==='mo'?r.mo:SORT==='ax'?(r.ax||1)-1:SORT==='nh'?(r.nh?0.02:0):(r.lead||0)/40}
 function spark(h){if(!h||h.length<2)return '';let c=1;const pts=h.map(v=>c*=1+(v||0));const mn=Math.min(1,...pts),mx=Math.max(1,...pts),rg=(mx-mn)||1;
@@ -179,7 +181,7 @@ $('#mdl').onclick=e=>{if(e.target.id==='mdl')closeM()};document.addEventListener
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b){BIG=b.dataset.b;MVT={}}if(b.dataset.s){SORT=b.dataset.s;MVT={}}render()};
 document.addEventListener('click',e=>{const c=e.target.closest('.cd,.mini[data-mid]');if(c&&!e.target.closest('.mdl')){openM(c.dataset.mid);return}
  const m=e.target.closest('.mini[data-code]');if(m){const s=D.rows.flatMap(r=>(r.st||[]).map(x=>[r.mid,x.code])).find(x=>x[1]===m.dataset.code);if(s)openM(s[0]);else location.href='index.html#c='+m.dataset.code}});
-function load(){fetch('board.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;render();if(OPEN)openM(OPEN)}).catch(()=>{$('#st').textContent='불러오기 실패'})}
+function load(){fetch('board.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;fix();render();if(OPEN)openM(OPEN)}).catch(()=>{$('#st').textContent='불러오기 실패'})}
 load();setInterval(load,60000);
 </script>
 </body>
