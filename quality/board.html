@@ -228,7 +228,7 @@ function cast(){if(!D||!D.flow)return;const S=snap();
  if(!LAST)opening(S);else if(D.meta.updated!==LAST.u)diff(LAST.s,S);
  if(!LAST||D.meta.updated!==LAST.u)LAST={s:S,u:D.meta.updated};
  $('#chs').textContent=(live()?'장중 · ':'')+D.meta.updated+' 자료';
- const cl2=$('#cl'),atB=cl2.scrollHeight-cl2.scrollTop-cl2.clientHeight<40;cl2.innerHTML=CAST.map(c=>`<div class="msg"><span class="tm">${c.t}</span><span class="who ${c.who}">${{a:'시장',b:'상승',c:'하락',d:'돈 흐름',e:'신고가'}[c.who]}</span>${c.txt}</div>`).join('');if(atB||!cl2._s){cl2.scrollTop=cl2.scrollHeight;cl2._s=1}}
+ const cl2=$('#cl'),atB=cl2.scrollHeight-cl2.scrollTop-cl2.clientHeight<40;cl2.innerHTML=CAST.map(c=>`<div class="msg"><span class="who ${c.who}">${{a:'시장',b:'상승',c:'하락',d:'돈 흐름',e:'신고가'}[c.who]}</span>${c.txt}</div>`).join('');if(atB||!cl2._s){cl2.scrollTop=cl2.scrollHeight;cl2._s=1}}
 function load(){fetch('board.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;fix();render();cast();if(OPEN)openM(OPEN)}).catch(()=>{$('#st').textContent='불러오기 실패'})}
 load();setInterval(load,60000);
 </script>
