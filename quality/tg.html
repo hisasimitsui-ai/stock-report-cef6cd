@@ -214,7 +214,7 @@ function good(x,it,kt,kh){const b=bare(x);if(b.length<14)return false;if(SIG.tes
  const cb=bare(it.ch);if(cb.length>=3&&(b.includes(cb.slice(0,6))||cb.includes(b.slice(0,8))))return false;  // 채널 이름이 들어간 서명 줄
  const kx=k20(x);if(kx===kt||kx===kh)return false;if(kt&&kt.length>10&&kx.slice(0,12)===kt.slice(0,12))return false;
  return /[가-힣]/.test(x)||b.length>=30}
-function bodyOf(it,t){if(it.rp&&it.rp.s)return it.rp.s.slice(0,240);const kt=k20(t||''),kh=k20(it.h);const L=(it.x||'').split('\n').map(x=>x.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim()).filter(x=>good(x,it,kt,kh));
+function bodyOf(it,t){if(it.rp&&it.rp.s)return it.rp.s.slice(0,240);if(it.pf)return '';const kt=k20(t||''),kh=k20(it.h);const L=(it.x||'').split('\n').map(x=>x.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim()).filter(x=>good(x,it,kt,kh));
  let out='';for(const x of L){if((out+' '+x).length>240)break;out+=(out?' ':'')+x}
  if(out)return out;if(it.ds&&bare(it.ds).length>=20&&k20(it.ds)!==kt&&!JUNK.test(it.ds))return it.ds.slice(0,240);return ''}
 const FOREIGN=/[\u0600-\u06FF\u0400-\u04FF\u0E00-\u0E7F]/;
@@ -266,7 +266,7 @@ function rpBlock(it){const r=it.rp;if(!r)return '';const dcol=/상향/.test(r.di
  return `<div style="background:#eef7f1;border:1px solid #cfe8d7;border-radius:12px;padding:14px 16px;margin:0 0 14px"><div style="font-size:12.5px;font-weight:800;color:#17693a;margin-bottom:6px">보고서 요약 (PDF를 읽고 정리)${r.k?' · '+esc(r.k):''}${r.b?' · '+esc(r.b):''}${r.a?' '+esc(r.a):''}${r.d?' · '+esc(r.d):''}</div>
  ${r.t?`<div style="font-weight:800;font-size:16px;margin-bottom:6px">${esc(r.t)}</div>`:''}${r.nm?`<div style="font-size:13.5px;margin-bottom:6px">종목: <b>${esc(r.nm)}</b>${r.dir?` · 추정치 <b style="color:${dcol}">${esc(r.dir)}</b>`:''}</div>`:''}
  <div style="font-size:15px;line-height:1.7">${esc(r.s)}</div>${r.lg?`<div style="font-size:14px;line-height:1.65;margin-top:8px"><b>핵심 논리</b> ${esc(r.lg)}</div>`:''}${r.why?`<div style="font-size:14px;line-height:1.65;margin-top:6px"><b>추정치 바꾼 이유</b> ${esc(r.why)}</div>`:''}${r.r?`<div style="font-size:13.5px;line-height:1.6;margin-top:6px;color:#555"><b>리스크</b> ${esc(r.r)}</div>`:''}</div>`}
-function itRow(it,open){return `<div class="ti${open?' open':''}"><div class="a1"><span class="ty ${CT[it.ch]||'retail'}" style="font-size:11px;font-weight:800;border-radius:4px;padding:0 5px">${TYN[CT[it.ch]]||''}</span><b>${esc(it.ch)}</b>· ${ago(it.t)} (${hm(it.t)})</div><div class="h2">${esc((it.a&&it.a.length>it.h.length*.6)?it.a:it.h)}</div><div class="x2">${rpBlock(it)}${lk(esc(it.x||it.h))}</div><div class="lnk"><a href="${esc(it.u)}" target="_blank" rel="noopener">텔레그램 원문</a>${it.au?`<a href="${esc(it.au)}" target="_blank" rel="noopener">기사 원문</a>`:''}</div></div>`}
+function itRow(it,open){return `<div class="ti${open?' open':''}"><div class="a1"><span class="ty ${CT[it.ch]||'retail'}" style="font-size:11px;font-weight:800;border-radius:4px;padding:0 5px">${TYN[CT[it.ch]]||''}</span><b>${esc(it.ch)}</b>· ${ago(it.t)} (${hm(it.t)})</div><div class="h2">${esc((it.a&&it.a.length>it.h.length*.6)?it.a:it.h)}</div><div class="x2">${it.pf&&!it.rp?'<div style="background:#fff4d6;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13.5px">첨부된 보고서 PDF는 받아 두었고, 요약은 제미나이가 읽는 대로(보통 10~30분 안) 여기에 붙습니다.</div>':''}${rpBlock(it)}${lk(esc(it.x||it.h))}</div><div class="lnk"><a href="${esc(it.u)}" target="_blank" rel="noopener">텔레그램 원문</a>${it.au?`<a href="${esc(it.au)}" target="_blank" rel="noopener">기사 원문</a>`:''}</div></div>`}
 function stks(S){return S.length?`<div class="stk">${S.map(c=>`<span data-c="${c}">${esc(nm(c))}${pxs(c)} · 차트·언급 보기</span>`).join('')}</div>`:''}
 function openE(id){const e=evs().find(x=>x.id==id)||F.ev.find(x=>x.id==id);if(!e)return;const M=(e.M||e.m.map(i=>F.items[i])).filter(Boolean);
  $('#mbox').innerHTML=head(CBG[e.c]||'#444',`${CGN[e.c]||'뉴스'} · ${e.nc}개 채널이 다룸`,e.h,`${ago(e.t)} · 처음 ${hm(e.t0)} → 마지막 ${hm(e.t)}`)+`<div class="mbd">${e.ds?`<p class="ds">${esc(e.ds)}</p>`:''}${stks(e.s)}<div class="tl"><h4>이 사건을 다룬 글 ${M.length}개</h4>${M.map((it,i)=>itRow(it,i===0)).join('')}</div></div>`;show()}
@@ -302,7 +302,7 @@ $('#tick').addEventListener('click',e=>{const a=e.target.closest('a[data-e]');if
 async function load(){fetch('mkt.json?'+Date.now()).then(r=>r.json()).then(mk).catch(()=>{});
  try{const [f,l,s]=await Promise.all([fetch('tgfeed.json?'+Date.now()).then(r=>r.json()),fetch('live.json?'+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('tgstock.json?'+Date.now()).then(r=>r.json()).catch(()=>({}))]);
   F=f;PX=l.px||{};SK=s;(F.chans||[]).forEach(c=>CT[c[0]]=c[1]);if(!F.ev)F.ev=[];if(!$('#mdl').hidden)return;top_();render()}catch(e){$('#kp').textContent='자료를 불러오지 못했습니다'}}
-const PAGEV='20270102164404';
+const PAGEV='20270102165730';
 // 화면 파일이 새로 올라오면 열려 있는 화면도 스스로 새로고침(브라우저에 남은 옛 화면 방지)
 async function verChk(){try{const t=await fetch('tg.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const PAGEV='(\d+)'/);if(m&&m[1]!==PAGEV&&$('#mdl').hidden)location.reload()}catch(e){}}
 load();setInterval(load,60000);setInterval(verChk,120000);
