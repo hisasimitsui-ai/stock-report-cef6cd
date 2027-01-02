@@ -95,7 +95,7 @@ function top_(){const m=F.meta;$('#kp').innerHTML=`채널 <b class="num">${m.cha
  const SPORT=/NBA|MLB|NFL|EPL|프리미어리그|프로야구|KBO|K리그|축구|야구|농구|배구|골프|LPGA|PGA|올림픽|월드컵|손흥민|이강인|오타니|김하성|이정후|트리플더블|Follow us/i;
  const TK=F.items.filter(it=>!SPORT.test(it.h+' '+it.a)&&(it.c==='break'||it.n>=2||(it.c==='news'&&it.au)||it.c==='macro'&&it.n>=2)).slice(0,40);
  const tk=TK.map(it=>`<a href="${esc(it.u)}" target="_blank" rel="noopener"><b>${hm(it.t)}</b>${esc((it.a&&it.a.length>it.h.length*0.6?it.a:it.h).slice(0,90))}${it.n>1?`<i>${it.n}개 채널</i>`:''}</a>`).join('');
- if(tk!==window._tk){window._tk=tk;const el=$('#tick');el.innerHTML=tk+tk;const w=el.scrollWidth/2;el.style.setProperty('--dur',Math.max(60,w/70)+'s')}
+ if(tk!==window._tk&&(!window._tkt||Date.now()-window._tkt>5*60e3)){window._tk=tk;window._tkt=Date.now();const el=$('#tick');el.innerHTML=tk+tk;const w=el.scrollWidth/2;el.style.setProperty('--dur',Math.max(60,w/70)+'s')}
  $('#hot').innerHTML=F.hot.slice(0,30).map(([c,n,ind,h1,h6,h24,hp])=>{const p=PX[c];const surge=h24>=4&&h24>=2*Math.max(hp,1);return `<button data-c="${c}" aria-pressed="${SEL===c}"><span class="n"><span>${esc(n)}${surge?'<span class="hotb">🔥</span>':''}</span>${p&&p[1]?`<span class="num ${p[1]>0?'up':p[1]<0?'dn':''}">${p[1]>0?'+':''}${p[1].toFixed(1)}%</span>`:''}</span><span class="m num">24시간 ${h24} · 6시간 ${h6} · 1시간 ${h1}</span></button>`}).join('');
  $('#ind').innerHTML=F.ind.map(([k,v,p])=>`<span>${esc(k)}<b class="num ${v>p?'up':v<p?'dn':''}">${v}</b><span class="mute num"> (${p})</span></span>`).join('');
  $('#rule').textContent=F.meta.rule}
