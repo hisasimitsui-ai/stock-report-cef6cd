@@ -15,10 +15,10 @@ body{margin:0;background:#f2f2ee;color:var(--ink);font:15px/1.5 "Pretendard Vari
 .top h1{margin:0;font-size:clamp(22px,2.6vw,30px)}
 .kp b{font-size:20px;margin-right:4px}.kp{font-size:13px;color:var(--mute)}
 .live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}
-.tick{background:#1d1d1b;color:#fff;overflow:hidden;white-space:nowrap;font-size:15px;height:40px;display:flex;align-items:center}
-.tick .tr{display:inline-block;padding-left:100%;animation:mv 90s linear infinite}.tick:hover .tr{animation-play-state:paused}
-@keyframes mv{to{transform:translateX(-100%)}}
-.tick a{color:#fff;text-decoration:none;margin-right:42px}.tick a b{color:var(--amber);margin-right:8px;font-weight:700}
+.tick{background:#1d1d1b;color:#fff;overflow:hidden;white-space:nowrap;font-size:16px;height:46px;display:flex;align-items:center;position:relative}.tick:before{content:'속보';position:absolute;left:0;top:0;bottom:0;z-index:2;background:var(--red);color:#fff;font-weight:800;padding:0 14px;display:flex;align-items:center;font-size:14px;letter-spacing:.05em}
+.tick .tr{display:inline-block;padding-left:70px;animation:mv var(--dur,120s) linear infinite;will-change:transform}.tick:hover .tr{animation-play-state:paused}
+@keyframes mv{to{transform:translateX(-50%)}}
+.tick a{color:#fff;text-decoration:none;margin-right:42px}.tick a b{color:var(--amber);margin-right:8px;font-weight:700}.tick a i{font-style:normal;color:#9a9a92;font-size:13px;margin-left:8px}.tick a:hover{text-decoration:underline}
 .wrap{max-width:1600px;margin:0 auto;padding:14px max(2vw,12px) 50px}
 .hot{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:12px}
 .box{background:#fff;border-radius:12px;padding:12px 14px}
@@ -92,7 +92,9 @@ function render(){const q=$('#q').value.trim().toLowerCase();
  F.items.forEach(it=>seen.add(it.u));first=false;
  $('#flt').innerHTML=SEL?`<button class="f" id="clr">${esc(nm(SEL))} 글만 보는 중 ✕</button>`:'';if(SEL)$('#clr').onclick=()=>{SEL=null;top_();render()}}
 function top_(){const m=F.meta;$('#kp').innerHTML=`채널 <b class="num">${m.chans}</b>개 · 최근 24시간 글 <b class="num">${m.n24.toLocaleString()}</b>줄 · 최근 10분 <b class="num">${m.last10}</b>줄 · ${m.made} 갱신`;
- $('#tick').innerHTML=F.items.filter(it=>it.c==='break'||it.n>=3).slice(0,25).map(it=>`<a href="${esc(it.u)}" target="_blank" rel="noopener"><b>${hm(it.t)}</b>${esc(it.h)}</a>`).join('');
+ const TK=F.items.filter(it=>it.c==='break'||it.n>=2||(it.c==='news'&&it.au)||it.c==='macro'&&it.n>=2).slice(0,40);
+ const tk=TK.map(it=>`<a href="${esc(it.u)}" target="_blank" rel="noopener"><b>${hm(it.t)}</b>${esc((it.a&&it.a.length>it.h.length*0.6?it.a:it.h).slice(0,90))}${it.n>1?`<i>${it.n}개 채널</i>`:''}</a>`).join('');
+ if(tk!==window._tk){window._tk=tk;const el=$('#tick');el.innerHTML=tk+tk;const w=el.scrollWidth/2;el.style.setProperty('--dur',Math.max(60,w/70)+'s')}
  $('#hot').innerHTML=F.hot.slice(0,30).map(([c,n,ind,h1,h6,h24,hp])=>{const p=PX[c];const surge=h24>=4&&h24>=2*Math.max(hp,1);return `<button data-c="${c}" aria-pressed="${SEL===c}"><span class="n"><span>${esc(n)}${surge?'<span class="hotb">🔥</span>':''}</span>${p&&p[1]?`<span class="num ${p[1]>0?'up':p[1]<0?'dn':''}">${p[1]>0?'+':''}${p[1].toFixed(1)}%</span>`:''}</span><span class="m num">24시간 ${h24} · 6시간 ${h6} · 1시간 ${h1}</span></button>`}).join('');
  $('#ind').innerHTML=F.ind.map(([k,v,p])=>`<span>${esc(k)}<b class="num ${v>p?'up':v<p?'dn':''}">${v}</b><span class="mute num"> (${p})</span></span>`).join('');
  $('#rule').textContent=F.meta.rule}
