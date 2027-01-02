@@ -19,7 +19,7 @@ body{margin:0;background:#f2f2ee;color:var(--ink);font:15px/1.5 "Pretendard Vari
 .tick .tr{flex:none;display:inline-block;padding-left:70px;animation:mv var(--dur,120s) linear infinite;will-change:transform}.tick:hover .tr{animation-play-state:paused}
 @keyframes mv{to{transform:translateX(-50%)}}
 .tick a{color:#fff;text-decoration:none;margin-right:42px}.tick a b{color:var(--amber);margin-right:8px;font-weight:700}.tick a i{font-style:normal;color:#9a9a92;font-size:13px;margin-left:8px}.tick a:hover{text-decoration:underline}
-.mk{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:0;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+.mk{background:#fff;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}.mk .mt{display:inline-flex;animation:mv var(--mdur,90s) linear infinite;will-change:transform}.mk:hover .mt{animation-play-state:paused}
 .mk .c{flex:none;padding:7px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;line-height:1.25;min-width:118px}
 .mk .c .n{font-size:12px;color:var(--mute);display:flex;gap:5px;align-items:center}.mk .c .n i{width:6px;height:6px;border-radius:50%;background:#19a35a;display:inline-block}
 .mk .c .p{font-size:17px;font-weight:800}.mk .c .r{font-size:13px;font-weight:700}
@@ -112,7 +112,8 @@ const GN={kr:'국내',fut:'미국 선물',us:'미국',asia:'아시아',fx:'환�
 function mk(M){if(!M||!M.rows)return;let g='',h='';for(const r of M.rows){if(r.p==null)continue;if(r.g!==g){g=r.g;h+=`<span class="gl">${GN[g]||g}</span>`}
  const dg=r.k==='BTC-USD'?0:r.g==='rate'?3:2,cl=r.c>0?'up':r.c<0?'dn':'',live=r.st==='REGULAR';
  h+=`<div class="c" title="${esc(r.t)} 기준"><span class="n">${live?'<i></i>':''}${esc(r.n)}</span><span class="p num">${r.p.toLocaleString('ko-KR',{minimumFractionDigits:dg,maximumFractionDigits:dg})}${r.g==='rate'?'%':''}</span><span class="r num ${cl}">${r.c==null?'<span class="mute" style="font-weight:400">변동 없음</span>':(r.c>0?'▲':r.c<0?'▼':'')+Math.abs(r.c).toFixed(2)+'%'}</span></div>`}
- $('#mk').innerHTML=h+`<span class="gl" style="background:none;color:var(--mute);font-weight:400">${esc(M.made)} · 초록 점 = 지금 거래 중</span>`}
+ h+=`<span class="gl" style="background:none;color:var(--mute);font-weight:400">${esc(M.made)} 기준 · 초록 점 = 지금 거래 중</span>`;
+ if(h!==window._mk){window._mk=h;const el=$('#mk');el.innerHTML=`<div class="mt">${h}${h}</div>`;const t=el.firstChild;t.style.setProperty('--mdur',Math.max(40,t.scrollWidth/2/45)+'s')}}
 async function load(){fetch('mkt.json?'+Date.now()).then(r=>r.json()).then(mk).catch(()=>{});try{const [f,l]=await Promise.all([fetch('tgfeed.json?'+Date.now()).then(r=>r.json()),fetch('live.json?'+Date.now()).then(r=>r.json()).catch(()=>({}))]);F=f;PX=l.px||{};top_();render()}catch(e){$('#kp').textContent='자료를 불러오지 못했습니다'}}
 load();setInterval(load,60000);
 </script>
