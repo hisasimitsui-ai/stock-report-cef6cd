@@ -35,7 +35,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard Va
 .breadth .row1{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;gap:8px;flex-wrap:wrap}
 .breadth .row1 .mute{font-weight:500;font-size:12.5px}
 .closed{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#555}.closed b{font-size:12px;background:#ececE6;color:#444;border-radius:6px;padding:2px 8px}
-@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.htop .stamp{margin-left:0;width:100%}.tile{padding:12px 14px}}
+@media (max-width:760px){.shelf h2{flex-wrap:wrap}.shelf h2 span{display:none}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.htop .stamp{margin-left:0;width:100%}.tile{padding:12px 14px}}
 /* 칩 줄 */
 .chips{position:sticky;top:62px;z-index:20;background:var(--bg);display:flex;gap:8px;align-items:center;padding:10px 0 12px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -250,7 +250,7 @@ function cast(){if(!D||!D.flow)return;const S=snap();
  if(!LAST)opening(S);else if(D.meta.updated!==LAST.u)diff(LAST.s,S);
  if(!LAST||D.meta.updated!==LAST.u)LAST={s:S,u:D.meta.updated};
  $('#chs').textContent=(live()?'장중 · ':'')+D.meta.updated+' 자료';
- const cl2=$('#cl'),atB=cl2.scrollHeight-cl2.scrollTop-cl2.clientHeight<40;cl2.innerHTML=CAST.map(c=>`<div class="msg"><span class="who ${c.who}">${{a:'시장',b:'상승',c:'하락',d:'돈 흐름',e:'신고가'}[c.who]}</span>${c.txt}</div>`).join('');if(atB||!cl2._s){cl2.scrollTop=cl2.scrollHeight;cl2._s=1}}
+ const cl2=$('#cl'),atB=cl2.scrollHeight-cl2.scrollTop-cl2.clientHeight<40;cl2.innerHTML=CAST.map(c=>`<div class="msg"><span class="who ${c.who}">${{a:'시장',b:'상승',c:'하락',d:'돈 흐름',e:'신고가'}[c.who]}</span>${c.txt}</div>`).join('');if(!cl2._s){cl2.scrollTop=0;cl2._s=1}else if(atB)cl2.scrollTop=cl2.scrollHeight}
 function load(){fetch('mkt.json?v='+Date.now()).then(r=>r.json()).then(m=>{MK=m;if(D)render()}).catch(()=>{});fetch('board.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;fix();render();cast();if(OPEN)openM(OPEN)}).catch(()=>{$('#st').textContent='불러오기 실패'})}
 load();setInterval(load,60000);
 </script>
