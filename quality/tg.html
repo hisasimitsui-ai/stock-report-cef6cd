@@ -49,6 +49,37 @@ body{margin:0;background:#f2f2ee;color:var(--ink);font:15px/1.5 "Pretendard Vari
 .row.new{animation:nw 4s ease-out}
 .more{display:block;width:100%;font:inherit;font-size:14px;padding:12px;border:0;background:#fff;cursor:pointer;color:var(--blue);font-weight:700}
 @media (max-width:760px){.row{grid-template-columns:44px 1fr;gap:4px 10px}.row .cg{display:none}.row .hl{white-space:normal;font-size:15px}.row .rt{grid-column:2}.det{padding:4px 14px 14px}}
+.feed{max-width:1500px;margin:0 auto}
+.chips{position:sticky;top:62px;z-index:20;background:#f2f2ee;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0}
+.chips button{font:inherit;font-size:14.5px;font-weight:600;min-height:36px;padding:0 14px;border-radius:9px;border:0;background:#e5e5df;cursor:pointer;color:var(--ink)}
+.chips button[aria-selected=true]{background:var(--ink);color:#fff}
+.chips input{margin-left:auto;font:inherit;font-size:14px;min-height:38px;padding:0 14px;border:1px solid #cfcfc8;border-radius:99px;width:min(300px,90vw);background:#fff}
+.shelf{margin:8px 0 26px}.shelf h2{font-size:20px;margin:0 0 12px;display:flex;align-items:baseline;gap:12px}.shelf h2 button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--blue);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}
+.cd{cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.cd .th{aspect-ratio:16/8.2;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}
+.cd .th .k{font-size:12.5px;font-weight:800;letter-spacing:.04em;opacity:.95}
+.cd .th .tx{font-size:14px;line-height:1.45;opacity:.92;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cd .th .tm{position:absolute;right:10px;bottom:9px;background:rgba(0,0,0,.72);font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:5px}
+.cd .th .dup{position:absolute;right:10px;top:10px;background:#fff;color:#8a4b00;font-size:11.5px;font-weight:800;padding:1px 7px;border-radius:5px}
+.th.break,.th.news,.th.etc{background:linear-gradient(135deg,#d63a26,#8e1f12)}.th.market{background:linear-gradient(135deg,#2f6fd6,#163f86)}.th.macro{background:linear-gradient(135deg,#e39b00,#9a5a00)}.th.report{background:linear-gradient(135deg,#1f9a55,#0f5a31)}.th.stock{background:linear-gradient(135deg,#8a4fd0,#4d2390)}
+.th.news,.th.etc{background:linear-gradient(135deg,#5c5c56,#2c2c29)}
+.cd .tt{font-size:16.5px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cd:hover .tt{text-decoration:underline}
+.cd .mt{font-size:13px;color:var(--mute);line-height:1.45}.cd .mt .sc2{display:inline-block;font-size:12px;border:1px solid #d9d9d2;border-radius:5px;padding:0 6px;margin:3px 4px 0 0;color:var(--ink);background:#fff}
+.cd.new .th{box-shadow:0 0 0 3px #ffd24a}
+.more{display:block;margin:18px auto 0;font:inherit;font-size:14.5px;font-weight:700;padding:10px 26px;border:1px solid #cfcfc8;border-radius:99px;background:#fff;cursor:pointer}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}.mdl[hidden]{display:none}
+.mbox{background:#fff;border-radius:16px;max-width:760px;width:100%;padding:26px 28px 24px;position:relative}
+.mx{position:absolute;right:14px;top:12px;font-size:20px;border:0;background:none;cursor:pointer;color:var(--mute)}
+.mbox .mk2{display:inline-block;color:#fff;font-size:12.5px;font-weight:800;border-radius:6px;padding:2px 9px;margin-bottom:10px}
+.mbox h3{font-size:22px;line-height:1.4;margin:0 0 8px}.mbox .mm{font-size:13.5px;color:var(--mute);margin-bottom:14px}
+.mbox .x{white-space:pre-wrap;font-size:15.5px;line-height:1.75;color:#222;border-top:1px solid var(--line);padding-top:14px}.mbox .x a{color:var(--blue);word-break:break-all}
+.mbox .ln{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}.mbox .ln a{font-size:14px;font-weight:700;color:#fff;background:var(--ink);border-radius:99px;padding:8px 16px;text-decoration:none}.mbox .ln a.b2{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.mbox .stk span{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 9px;margin:10px 6px 0 0;cursor:pointer}
+@media (max-width:1200px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chips{top:0}}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.chips input{margin-left:0;width:100%}}
 .wrap{max-width:1600px;margin:0 auto;padding:14px max(2vw,12px) 50px}
 .hot{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:12px}
 .box{background:#fff;border-radius:12px;padding:12px 14px}
@@ -101,11 +132,12 @@ html{scroll-padding-top:110px}
 <div class="mk" id="mk" aria-label="주요 지수·선물"></div>
 <div class="wrap">
 <div class="feed">
-<div class="tabs2" id="tabs" role="tablist"></div>
-<div class="ctl"><input id="q" type="search" placeholder="글 안에서 찾기 (종목·단어·채널)" aria-label="글 찾기"><span id="flt"></span></div>
-<div class="list" id="cols"></div>
-<p class="small mute" id="rule" style="margin:10px 4px 0"></p>
+<div class="chips" id="tabs" role="tablist"></div>
+<div id="flt" style="margin:0 0 10px"></div>
+<div id="cols"></div>
+<p class="small mute" id="rule" style="margin:14px 4px 0"></p>
 </div>
+<div class="mdl" id="mdl" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="mx" id="mx" aria-label="닫기">✕</button><div id="mbody"></div></div></div>
 <div class="hot" style="margin:16px auto 0;max-width:1180px">
  <div class="box"><h2>지금 많이 언급되는 종목 <span>글 제목을 누르면 전문이 펼쳐집니다 · 최근 24시간 언급 수 · 같은 글이 여러 채널에 올라오면 채널 수만큼 · 🔥 = 전날보다 2배 넘게 늘어남 · 누르면 그 종목 글만</span></h2><div class="hs" id="hot"></div></div>
  <div class="box"><h2>업종별 언급 <span>최근 24시간 (괄호: 그 전 24시간)</span></h2><div class="ind" id="ind"></div></div>
@@ -120,26 +152,37 @@ const kst=t=>{const d=new Date(t.replace(' ','T')+':00Z');return d};
 const hm=t=>{const d=kst(t),n=new Date();const p=x=>String(x).padStart(2,'0');const k=new Date(d.getTime()+9*36e5),kn=new Date(n.getTime()+9*36e5);return (k.getUTCDate()!==kn.getUTCDate()?`${k.getUTCMonth()+1}/${k.getUTCDate()} `:'')+p(k.getUTCHours())+':'+p(k.getUTCMinutes())};
 const lk=t=>t.replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 const nm=c=>{const h=F.hot.find(x=>x[0]===c);return h?h[1]:c};
-const TABS=[['main','주요'],['all','전체'],['break','속보·뉴스'],['market','시황'],['macro','경제·매크로'],['report','리포트'],['stock','종목']];
-const CGN={break:'속보',news:'뉴스',etc:'기타',market:'시황',macro:'경제',report:'리포트',stock:'종목'};
-let TAB='main',LIM=80;
-const FOREIGN=/[\u0600-\u06FF\u0400-\u04FF\u0E00-\u0E7F]/;
-const inTab=(it,k)=>k==='all'?true:k==='main'?(it.c==='break'||it.n>=2||it.c==='report'||it.c==='macro'&&it.s.length||it.c==='market'):k==='break'?['break','news','etc'].includes(it.c):it.c===k;
-function render(){const q=$('#q').value.trim().toLowerCase();
+const TABS=[['all','전체'],['break','속보·뉴스'],['market','시황'],['macro','경제·매크로'],['report','리포트'],['stock','종목']];
+const CGN={break:'속보',news:'뉴스',etc:'뉴스',market:'시황',macro:'경제·매크로',report:'리포트',stock:'종목'};
+const CBG={break:'#d63a26',news:'#5c5c56',etc:'#5c5c56',market:'#2f6fd6',macro:'#e39b00',report:'#1f9a55',stock:'#8a4fd0'};
+let TAB='all',LIM=40;const FOREIGN=/[\u0600-\u06FF\u0400-\u04FF\u0E00-\u0E7F]/;
+const inTab=(it,k)=>k==='all'?true:k==='break'?['break','news','etc'].includes(it.c):it.c===k;
+const title=it=>(it.a&&it.a.length>it.h.length*0.6&&!/^[A-Z0-9 ,.'’"\-:$%&]+$/.test(it.a))?it.a:it.h;
+const body=it=>{const t=title(it);return (it.x||'').split('\n').map(x=>x.trim()).filter(x=>x&&!x.startsWith('http')&&x!==t&&x!==it.h).join(' ').slice(0,160)};
+function card(it){const nw=!first&&!seen.has(it.u);const b=body(it);
+ return `<div class="cd${nw?' new':''}" data-u="${esc(it.u)}"><div class="th ${it.c}"><span class="k">${CGN[it.c]||''}</span><span class="tx">${esc(b||it.ch)}</span>${it.n>1?`<span class="dup">${it.n}개 채널</span>`:''}<span class="tm">${hm(it.t)}</span></div>
+ <div class="tt">${esc(title(it))}</div><div class="mt">${esc(it.ch)}${it.s.length?'<br>'+it.s.slice(0,3).map(c=>`<span class="sc2">${esc(nm(c))}${PX[c]&&PX[c][1]?` <b class="${PX[c][1]>0?'up':'dn'}">${PX[c][1]>0?'+':''}${PX[c][1].toFixed(1)}%</b>`:''}</span>`).join(''):''}</div></div>`}
+let BYU={};
+function render(){const q=($('#sq2')?.value||'').trim().toLowerCase();
  const ok=it=>!FOREIGN.test(it.h+' '+it.a)&&(!SEL||it.s.includes(SEL))&&(!q||(it.h+' '+it.a+' '+it.ch+' '+(it.x||'')).toLowerCase().includes(q)||it.s.some(c=>nm(c).toLowerCase().includes(q)));
- const base=F.items.filter(ok);
- $('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${TAB===k}">${t}<span>${base.filter(it=>inTab(it,k)).length}</span></button>`).join('');
- const L=base.filter(it=>inTab(it,TAB));
- $('#cols').innerHTML=L.slice(0,LIM).map(it=>{const nw=!first&&!seen.has(it.u),op=OPEN.has(it.u);
-  const head=(it.a&&it.a.length>it.h.length*0.6&&!/^[A-Z0-9 ,.'’"\-:$%&]+$/.test(it.a))?it.a:it.h;
-  return `<div class="row${nw?' new':''}" data-u="${esc(it.u)}"><span class="tm">${hm(it.t)}</span><span class="cg ${it.c}">${CGN[it.c]||''}</span><span class="hl" title="${esc(head)}">${esc(head)}</span><span class="rt">${it.s.slice(0,2).map(c=>`<span class="sc2">${esc(nm(c))}${PX[c]&&PX[c][1]?` <b class="${PX[c][1]>0?'up':'dn'}">${PX[c][1]>0?'+':''}${PX[c][1].toFixed(1)}%</b>`:''}</span>`).join('')}${it.n>1?`<span class="dup">${it.n}개 채널</span>`:''}<span class="chn">${esc(it.ch)}</span></span></div>
-  <div class="det${op?' open':''}"><div class="x">${lk(esc(it.x||it.h))}</div>${it.s.length?`<div class="stk">${it.s.map(c=>`<span data-c="${c}">${esc(nm(c))} 글만 보기</span>`).join('')}</div>`:''}<div class="ln"><span>${esc(it.ch)}${it.o?' · '+it.o.map(esc).join(' · '):''}</span><a href="${esc(it.u)}" target="_blank" rel="noopener">텔레그램 원문 →</a>${it.au?`<a href="${esc(it.au)}" target="_blank" rel="noopener">기사 원문 →</a>`:''}</div></div>`}).join('')+(L.length>LIM?`<button class="more" id="more">더 보기 (${L.length-LIM}개 더)</button>`:'')||'<p class="small mute" style="padding:16px">글이 없습니다</p>';
- F.items.forEach(it=>seen.add(it.u));first=false;
- $('#flt').innerHTML=SEL?`<button class="f" id="clr">${esc(nm(SEL))} 글만 보는 중 ✕</button>`:'';if(SEL)$('#clr').onclick=()=>{SEL=null;top_();render()}}
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.t;LIM=80;render()};
-$('#cols').addEventListener('click',e=>{if(e.target.closest('a'))return;if(e.target.id==='more'){LIM+=100;render();return}
- const sc=e.target.closest('.det [data-c]');if(sc){SEL=sc.dataset.c;top_();render();window.scrollTo({top:0,behavior:'smooth'});return}
- const r=e.target.closest('.row');if(!r)return;const d=r.nextElementSibling;d.classList.toggle('open');d.classList.contains('open')?OPEN.add(r.dataset.u):OPEN.delete(r.dataset.u)});
+ const base=F.items.filter(ok);BYU={};F.items.forEach(it=>BYU[it.u]=it);
+ if(!$('#sq2')){$('#tabs').innerHTML='<span id="tb"></span><input id="sq2" type="search" placeholder="찾기 (종목·단어·채널)" aria-label="찾기">';$('#sq2').oninput=()=>{LIM=40;render()}}
+ $('#tb').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${TAB===k}">${t}</button> `).join('');
+ let h='';
+ if(TAB==='all'){for(const [k,t] of TABS.slice(1)){let L=base.filter(it=>inTab(it,k));if(k==='break')L=L.filter(it=>it.c==='break'||it.n>=2).concat(L.filter(it=>!(it.c==='break'||it.n>=2))).sort((a,b)=>b.t.localeCompare(a.t)).filter((it,i,A)=>it.c==='break'||it.n>=2||i>12);if(!L.length)continue;
+  h+=`<section class="shelf"><h2>${t}<button data-t="${k}">모두 보기 →</button></h2><div class="grid">${L.slice(0,8).map(card).join('')}</div></section>`}}
+ else{const L=base.filter(it=>inTab(it,TAB));h=`<div class="grid">${L.slice(0,LIM).map(card).join('')}</div>`+(L.length>LIM?`<button class="more" id="more">더 보기 (${L.length-LIM}개 더)</button>`:'')+(L.length?'':'<p class="mute">글이 없습니다</p>')}
+ $('#cols').innerHTML=h;F.items.forEach(it=>seen.add(it.u));first=false;
+ $('#flt').innerHTML=SEL?`<button class="f" id="clr" style="font:inherit;font-size:13px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #e0a100;background:#fff4d6;font-weight:700;cursor:pointer">${esc(nm(SEL))} 글만 보는 중 ✕</button>`:'';if(SEL)$('#clr').onclick=()=>{SEL=null;top_();render()}}
+function openM(it){const t=title(it);$('#mbody').innerHTML=`<span class="mk2" style="background:${CBG[it.c]}">${CGN[it.c]||''}</span><h3>${esc(t)}</h3><div class="mm">${hm(it.t)} · ${esc(it.ch)}${it.o?' · 같은 글: '+it.o.map(esc).join(', '):''}</div>
+ <div class="x">${lk(esc(it.x||it.h))}</div>${it.s.length?`<div class="stk">${it.s.map(c=>`<span data-c="${c}">${esc(nm(c))}${PX[c]&&PX[c][1]?` <b class="${PX[c][1]>0?'up':'dn'}">${PX[c][1]>0?'+':''}${PX[c][1].toFixed(1)}%</b>`:''} 글만 보기</span>`).join('')}</div>`:''}
+ <div class="ln"><a href="${esc(it.u)}" target="_blank" rel="noopener">텔레그램 원문 →</a>${it.au?`<a class="b2" href="${esc(it.au)}" target="_blank" rel="noopener">기사 원문 →</a>`:''}</div>`;$('#mdl').hidden=false;document.body.style.overflow='hidden'}
+function closeM(){$('#mdl').hidden=true;document.body.style.overflow=''}
+$('#mx').onclick=closeM;$('#mdl').onclick=e=>{if(e.target.id==='mdl')closeM();const sc=e.target.closest('.stk [data-c]');if(sc){SEL=sc.dataset.c;closeM();top_();render();window.scrollTo({top:0,behavior:'smooth'})}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+$('#tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;TAB=b.dataset.t;LIM=40;render()};
+$('#cols').addEventListener('click',e=>{const t=e.target.closest('h2 button[data-t]');if(t){TAB=t.dataset.t;LIM=40;render();window.scrollTo({top:$('#tabs').offsetTop-70,behavior:'smooth'});return}
+ if(e.target.id==='more'){LIM+=40;render();return}const c=e.target.closest('.cd');if(c&&BYU[c.dataset.u])openM(BYU[c.dataset.u])});
 function top_(){const m=F.meta;$('#kp').innerHTML=`채널 <b class="num">${m.chans}</b>개 · 최근 24시간 글 <b class="num">${m.n24.toLocaleString()}</b>줄 · 최근 10분 <b class="num">${m.last10}</b>줄 · ${m.made} 갱신`;
  const SPORT=/NBA|MLB|NFL|EPL|프리미어리그|프로야구|KBO|K리그|축구|야구|농구|배구|골프|LPGA|PGA|올림픽|월드컵|손흥민|이강인|오타니|김하성|이정후|트리플더블|Follow us/i;
  const TK=F.items.filter(it=>!SPORT.test(it.h+' '+it.a)&&(it.c==='break'||it.n>=2||(it.c==='news'&&it.au)||it.c==='macro'&&it.n>=2)).slice(0,40);
@@ -149,8 +192,7 @@ function top_(){const m=F.meta;$('#kp').innerHTML=`채널 <b class="num">${m.cha
  $('#ind').innerHTML=F.ind.map(([k,v,p])=>`<span>${esc(k)}<b class="num ${v>p?'up':v<p?'dn':''}">${v}</b><span class="mute num"> (${p})</span></span>`).join('');
  $('#rule').textContent=F.meta.rule}
 document.addEventListener('click',e=>{const b=e.target.closest('#hot [data-c]');if(!b)return;SEL=SEL===b.dataset.c?null:b.dataset.c;top_();render();if(SEL&&b.closest('#hot'))window.scrollTo({top:0,behavior:'smooth'})});
-$('#q').oninput=()=>render();
-let OPEN=new Set();
+
 const GN={kr:'국내',fut:'미국 선물',us:'미국',asia:'아시아',fx:'환율',rate:'금리',cmd:'원자재'};
 function mk(M){if(!M||!M.rows)return;let g='',h='';for(const r of M.rows){if(r.p==null)continue;if(r.g!==g){g=r.g;h+=`<span class="gl">${GN[g]||g}</span>`}
  const dg=r.k==='BTC-USD'?0:r.g==='rate'?3:2,cl=r.c>0?'up':r.c<0?'dn':'',live=r.st==='REGULAR';
