@@ -158,7 +158,9 @@ const CBG={break:'#d63a26',news:'#5c5c56',etc:'#5c5c56',market:'#2f6fd6',macro:'
 let TAB='all',LIM=40;const FOREIGN=/[\u0600-\u06FF\u0400-\u04FF\u0E00-\u0E7F]/;
 const inTab=(it,k)=>k==='all'?true:k==='break'?['break','news','etc'].includes(it.c):it.c===k;
 const title=it=>(it.a&&it.a.length>it.h.length*0.6&&!/^[A-Z0-9 ,.'’"\-:$%&]+$/.test(it.a))?it.a:it.h;
-const body=it=>{const t=title(it);return (it.x||'').split('\n').map(x=>x.trim()).filter(x=>x&&!x.startsWith('http')&&x!==t&&x!==it.h).join(' ').slice(0,160)};
+const JUNK=/면책|disclaimer|투자\s*판단|투자의\s*책임|책임지지|법적\s*책임|구독|follow us|채널\s*바로가기|광고|▶\s*t\.me|^#|^출처|^source/i;
+const k20=x=>x.replace(/[^0-9A-Za-z가-힣]/g,'').slice(0,18).toLowerCase();
+const body=it=>{const t=title(it),kt=k20(t),kh=k20(it.h);return (it.x||'').split('\n').map(x=>x.replace(/https?:\/\/\S+/g,'').trim()).filter(x=>x.length>3&&!JUNK.test(x)&&k20(x)!==kt&&k20(x)!==kh).join(' ').slice(0,160)};
 function card(it){const nw=!first&&!seen.has(it.u);const b=body(it);
  return `<div class="cd${nw?' new':''}" data-u="${esc(it.u)}"><div class="th ${it.c}"><span class="k">${CGN[it.c]||''}</span><span class="tx">${esc(b||it.ch)}</span>${it.n>1?`<span class="dup">${it.n}개 채널</span>`:''}<span class="tm">${hm(it.t)}</span></div>
  <div class="tt">${esc(title(it))}</div><div class="mt">${esc(it.ch)}${it.s.length?'<br>'+it.s.slice(0,3).map(c=>`<span class="sc2">${esc(nm(c))}${PX[c]&&PX[c][1]?` <b class="${PX[c][1]>0?'up':'dn'}">${PX[c][1]>0?'+':''}${PX[c][1].toFixed(1)}%</b>`:''}</span>`).join(''):''}</div></div>`}
