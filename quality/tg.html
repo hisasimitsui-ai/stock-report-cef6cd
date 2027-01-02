@@ -296,7 +296,10 @@ $('#tick').addEventListener('click',e=>{const a=e.target.closest('a[data-e]');if
 async function load(){fetch('mkt.json?'+Date.now()).then(r=>r.json()).then(mk).catch(()=>{});
  try{const [f,l,s]=await Promise.all([fetch('tgfeed.json?'+Date.now()).then(r=>r.json()),fetch('live.json?'+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('tgstock.json?'+Date.now()).then(r=>r.json()).catch(()=>({}))]);
   F=f;PX=l.px||{};SK=s;(F.chans||[]).forEach(c=>CT[c[0]]=c[1]);if(!F.ev)F.ev=[];if(!$('#mdl').hidden)return;top_();render()}catch(e){$('#kp').textContent='자료를 불러오지 못했습니다'}}
-load();setInterval(load,60000);
+const PAGEV='20270102155902';
+// 화면 파일이 새로 올라오면 열려 있는 화면도 스스로 새로고침(브라우저에 남은 옛 화면 방지)
+async function verChk(){try{const t=await fetch('tg.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const PAGEV='(\d+)'/);if(m&&m[1]!==PAGEV&&$('#mdl').hidden)location.reload()}catch(e){}}
+load();setInterval(load,60000);setInterval(verChk,120000);
 </script>
 </body>
 </html>
