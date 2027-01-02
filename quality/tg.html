@@ -161,9 +161,9 @@ const title=it=>(it.a&&it.a.length>it.h.length*0.6&&!/^[A-Z0-9 ,.'’"\-:$%&]+$/
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-kst(t).getTime())/60000));if(m<1)return '방금 전';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';return Math.floor(h/24)+'일 전'};
 const JUNK=/면책|disclaimer|투자\s*판단|투자의\s*책임|책임지지|법적\s*책임|구독|follow us|채널\s*바로가기|광고|▶\s*t\.me|^#|^출처|^source/i;
 const k20=x=>x.replace(/[^0-9A-Za-z가-힣]/g,'').slice(0,18).toLowerCase();
-const body=it=>{const t=title(it),kt=k20(t),kh=k20(it.h);return (it.x||'').split('\n').map(x=>x.replace(/https?:\/\/\S+/g,'').trim()).filter(x=>x.length>3&&!JUNK.test(x)&&k20(x)!==kt&&k20(x)!==kh).join(' ').slice(0,160)};
+const body=it=>{const t=title(it),kt=k20(t),kh=k20(it.h);return (it.x||'').split('\n').map(x=>x.replace(/https?:\/\/\S+/g,'').trim()).filter(x=>x.length>3&&!JUNK.test(x)&&k20(x)!==kt&&k20(x)!==kh).join(' ').slice(0,160)||(it.ds&&k20(it.ds)!==kt?it.ds.slice(0,160):'')||t};
 function card(it){const nw=!first&&!seen.has(it.u);const b=body(it);
- return `<div class="cd${nw?' new':''}" data-u="${esc(it.u)}"><div class="th ${it.c}"><span class="k">${CGN[it.c]||''}</span><span class="tx">${esc(b||it.ch)}</span>${it.n>1?`<span class="dup">${it.n}개 채널</span>`:''}</div>
+ return `<div class="cd${nw?' new':''}" data-u="${esc(it.u)}"><div class="th ${it.c}"><span class="k">${CGN[it.c]||''}</span><span class="tx">${esc(b)}</span>${it.n>1?`<span class="dup">${it.n}개 채널</span>`:''}</div>
  <div class="tt">${esc(title(it))}</div><div class="mt">${esc(it.ch)} · <span title="${hm(it.t)} 올라옴">${ago(it.t)}</span>${it.s.length?'<br>'+it.s.slice(0,3).map(c=>`<span class="sc2">${esc(nm(c))}${PX[c]&&PX[c][1]?` <b class="${PX[c][1]>0?'up':'dn'}">${PX[c][1]>0?'+':''}${PX[c][1].toFixed(1)}%</b>`:''}</span>`).join(''):''}</div></div>`}
 let BYU={};
 function render(){const q=($('#sq2')?.value||'').trim().toLowerCase();
